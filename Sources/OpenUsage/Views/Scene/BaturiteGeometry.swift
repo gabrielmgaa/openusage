@@ -1,0 +1,107 @@
+import Foundation
+
+/// Where everything in Baturité stands, in the scene's logical points: 372 wide, the serra across the top, the
+/// town from y 172 down. Built once from fixed seeds, so the town looks the same on every launch.
+enum BaturiteGeometry {
+    static let width: Double = 372
+    static let serraBase: Double = 178
+    static let townTop: Double = 172
+
+    /// The serra's skyline, with the Pico Alto side higher on the right.
+    static func ridge(_ x: Double) -> Double {
+        100 - 24 * exp(-pow((x - 255) / 115, 2)) - 16 * exp(-pow((x - 80) / 70, 2)) - (SceneNoise.value(x / 14, 3) - 0.5) * 6
+    }
+
+    /// The hazier range behind it.
+    static func farRidge(_ x: Double) -> Double {
+        86 - 10 * sin(x / 60 + 1) - (SceneNoise.value(x / 20, 9) - 0.5) * 5
+    }
+
+    /// Below this line the slope dries to brown in the dry season; the forest above stays green.
+    static func dryLine(_ x: Double) -> Double {
+        146 + sin(x / 40) * 6
+    }
+
+    struct Crown { let x, y, size, tone, highlight: Double }
+    struct House { let x, y, width: Double; let wall: Int; let lit: Double }
+    struct Roof { let x, y, width, height: Double; let tone: Int; let lit: Double; let isStreet: Bool }
+
+    /// Tree crowns covering the serra, back to front.
+    static let crowns: [Crown] = {
+        var random = SceneRandom(seed: 12)
+        return (0..<900).map { _ in
+            let x = random.next() * 380 - 4
+            let top = ridge(x) + 3
+            let y = top + random.next() * (serraBase - top)
+            return Crown(x: x, y: y, size: 3.2 + random.next() * 4.2, tone: random.next(), highlight: random.next())
+        }.sorted { $0.y < $1.y }
+    }()
+
+    /// The houses climbing the foot of the serra.
+    static let slopeHouses: [House] = {
+        var random = SceneRandom(seed: 21)
+        return (0..<30).map { _ in
+            House(x: 8 + random.next() * 356, y: 158 + random.next() * 18, width: 6 + random.next() * 4,
+                  wall: Int(random.next() * 4), lit: random.next())
+        }
+    }()
+
+    /// The town's terracotta roofs, row by row, larger as they come closer.
+    static let roofs: [Roof] = {
+        var random = SceneRandom(seed: 33)
+        var roofs: [Roof] = []
+        for row in 0..<11 {
+            let rowY = 176 + Double(row * row) * 0.9 + Double(row) * 8
+            let rowHeight = 5 + Double(row) * 0.9
+            var x = -8 + random.next() * 6
+            while x < 380 {
+                let width = 9 + random.next() * 12 + Double(row)
+                roofs.append(Roof(x: x, y: rowY, width: width, height: rowHeight, tone: Int(random.next() * 3),
+                                  lit: random.next(), isStreet: random.next() < 0.12))
+                x += width + (random.next() < 0.2 ? 6 + Double(row) : 1.5)
+            }
+        }
+        return roofs
+    }()
+
+    /// The imperial palms around the Mosteiro: trunk x, crown y, trunk height.
+    static let palms: [(x: Double, crown: Double, height: Double)] = [(34, 112, 30), (52, 108, 34), (122, 114, 28), (140, 110, 32), (158, 115, 26)]
+
+    /// The Matriz's frame: towers on both sides, a scrolled pediment between them.
+    enum Matriz {
+        static let left: Double = 196, right: Double = 286, bodyTop: Double = 150, base: Double = 246
+        static let tower: Double = 22, towerTop: Double = 118, domeTip: Double = 96
+    }
+
+    enum Mosteiro {
+        static let x: Double = 32, y: Double = 120, width: Double = 92, height: Double = 26
+    }
+
+    /// Where the wildfire starts, on the dry slope below the Mosteiro, and how far it has burnt for a fire.
+    enum Burn {
+        static let centerX: Double = 118, centerY: Double = 176
+        /// The burnt area's horizontal radius; its vertical radius is 0.42 of it.
+        static func radius(for fire: SceneFire) -> Double {
+            switch fire {
+            case .calm: 0
+            // Out keeps the largest blaze's burnt area: ground does not grow back when a limit runs out.
+            case .out: 160
+            case .flame(let intensity), .blaze(let intensity): 30 + intensity * 130
+            }
+        }
+
+        /// The edge is irregular: the radius swells and shrinks with the angle, as a real burn does.
+        static func edge(angle: Double, radius: Double) -> Double {
+            radius * (0.72 + 0.55 * SceneNoise.value(angle * 2.2 + 4, 1.7))
+        }
+
+        static func contains(x: Double, y: Double, radius: Double) -> Bool {
+            guard radius > 0 else { return false }
+            var angle = atan2((y - centerY) / 0.42, x - centerX)
+            if angle < 0 { angle += 2 * .pi }
+            let r = edge(angle: angle, radius: radius)
+            let (dx, dy) = ((x - centerX) / r, (y - centerY) / (r * 0.42))
+            return dx * dx + dy * dy < 1
+        }
+    }
+}

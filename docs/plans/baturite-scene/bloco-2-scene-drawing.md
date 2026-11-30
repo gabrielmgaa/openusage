@@ -41,8 +41,32 @@ Image tests follow `MenuBarUpdateIconTests` and `ShareCardRendererTests` (`XCTUn
 
 ## Assumed without asking
 
-(filled during execution)
+- The scene is drawn into a pure-Swift `PixelCanvas` (straight RGBA, a shape covers a pixel when the pixel's center is inside it) instead of a `CGContext` with antialiasing off. Same crisp result, and the whole renderer builds and is tested on Linux; only `BaturiteSceneView.swift` (the `CGImage` conversion and the SwiftUI view) is macOS-only.
+- Four layers instead of two: background (static), behind (animated: stars, clouds clipped to the sky, waterfall, mist, wildfire), foreground (static: town, plaza, station, Matriz), front (animated: the car, festivities). The wildfire must pass behind the town, so it cannot sit on top of one static image.
+- Buildings live in `BaturiteBuildings.swift` and festivities in `BaturiteFestivities` (inside `BaturiteAnimatedLayer.swift`) from the start, keeping every file under 150 lines.
+- The AI-in-use flag on the plaza mast from the prototype is dropped (decision 6). The Matriz's night light is a fixed warm white.
+- New `LogTag.scene` for the one image-conversion failure path.
+- When the fire is out, the burnt area keeps the largest blaze's size (radius 160): found by the test, see Result.
 
 ## Result
 
-(filled at the end)
+Linux (Swift 6.2): with block 1, 22 tests green — `SceneNoiseTests`, `BaturiteSceneRendererTests`, `SceneAnimationPolicyTests` added here. On Linux `BaturiteSceneRendererTests` runs through a harness copy that calls each `@MainActor` test via `MainActor.assumeIsolated` (swift-corelibs-xctest cannot discover `@MainActor` classes); the repository file follows the project pattern unchanged. `BaturiteSceneView.swift` is **not compiled in this session** (SwiftUI/AppKit); it compiles on the owner's Mac with the rest.
+
+Found by the tests:
+- When a limit ran out after a blaze, the burnt slope shrank (out radius 150 < blaze 160). `Burn.radius(.out)` is now 160.
+- The night-lights test passed with the town's windows off (the Mosteiro and Matriz were enough). It now checks the slope, the town and the Matriz separately.
+
+/prove — one rule broken at a time, then restored:
+
+| Rule broken | Tests that turned red |
+|---|---|
+| Cache ignores the season | `BaturiteSceneRendererTests.testTheStaticLayerIsRedrawnOnlyWhenTheLightOrSceneChanges` |
+| Light redrawn every minute | the cache test, plus the burnt, dry and night tests (their colors come from the stepped light) |
+| Dry season leaves the slope green | `BaturiteSceneRendererTests.testTheDrySeasonBrownsTheLowerSlope` |
+| Town windows dark at night | `BaturiteSceneRendererTests.testWindowsLightUpOnlyAtNight` (after tightening) |
+| Nothing burns | `BaturiteSceneRendererTests.testTheBurntSlopeGrowsWithTheFireAndStaysWhenItGoesOut` |
+| Flames drawn when out | `BaturiteSceneRendererTests.testTheFlamesDrawOnlyWhileTheSlopeBurns` |
+| Animates in Low Power Mode | `SceneAnimationPolicyTests.testTheSceneMovesOnlyWhileShownAndNothingAsksForStillness` |
+| Random without a seed | `SceneNoiseTests.testTheSameSeedDrawsTheSameScene` |
+
+Where to look: `Sources/OpenUsage/Views/Scene/` and `Sources/OpenUsage/Support/SceneNoise.swift`.

@@ -34,9 +34,9 @@ Every block matches the closest existing code and tests instead of inventing a s
 
 ## State
 
-- Done: plan; block 1 (scene rules; pure tests green on Linux, board tests pending a macOS run).
-- To do: blocks 2–8, then `/plan-close` and the end-of-plan report.
-- Next: block 2, create `Sources/OpenUsage/Support/SceneNoise.swift` with `SceneNoiseTests` first.
+- Done: plan; block 1 (scene rules); block 2 (renderer; 22 tests green on Linux; the SwiftUI view is not compiled here).
+- To do: blocks 3–8, then `/plan-close` and the end-of-plan report.
+- Next: block 3, the header and layout.
 - Reviewed up to: nothing reviewed.
 
 ## Blocks
@@ -44,7 +44,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 | Block | File | What | Status |
 |---|---|---|---|
 | 1 | [bloco-1-scene-rules.md](bloco-1-scene-rules.md) | Pure scene rules: phase and light by hour, season, special dates, fire level from the Priority board | done (board tests: run on macOS) |
-| 2 | [bloco-2-scene-drawing.md](bloco-2-scene-drawing.md) | Pixel-art renderer of Baturité (Poster), static layer cache + animated layer, pause policy | todo |
+| 2 | [bloco-2-scene-drawing.md](bloco-2-scene-drawing.md) | Pixel-art renderer of Baturité (Poster), static layer cache + animated layer, pause policy | done (view: compile on macOS) |
 | 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | todo |
 | 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | todo |
 | 5 | [bloco-5-energy-check.md](bloco-5-energy-check.md) | Energy measurement script and mid-plan measurement — **stops for the owner** | todo |
