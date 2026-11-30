@@ -12,7 +12,7 @@ Requested 2026-11-30: an animated pixel-art scene of Baturité (Ceará) behind t
 
 ## Branch
 
-`claude/youthful-lamport-4cdo4n` (the session's assigned branch), one commit per block; at the end, one PR into the fork's `main` following the AGENTS.md PR structure (TL;DR, What was happening, What this changes, Heads-up, Tests, Screenshots — required, this is visual).
+`feat/baturite-scene` (renamed from the session's `claude/youthful-lamport-4cdo4n` at the owner's request, 2026-11-30), one commit per block; at the end, one PR into the fork's `main` following the AGENTS.md PR structure (TL;DR, What was happening, What this changes, Heads-up, Tests, Screenshots — required, this is visual).
 
 ## Project conventions every block follows
 
@@ -70,7 +70,7 @@ Order: 1 → 2 → 3 → 4 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → 
 10. (2026-11-30) **Pixelify Sans** (OFL) bundled, used only by the header clock and phase line.
 11. (2026-11-30) Header text in **Portuguese** ("Pôr do sol · Baturité"); everything in the repository — plan, code, commits, docs, PR — in **English**, PRs following the AGENTS.md structure.
 12. (2026-11-30) Install by **building on the owner's Mac**, and the fork **replaces the official app** (same name and bundle id).
-13. (2026-11-30) One branch, **one commit per block**, one PR at the end.
+13. (2026-11-30) One branch, `feat/baturite-scene`, **one commit per block**, one PR at the end.
 14. (2026-11-30) Energy budget: **closed popover, zero extra**; **open, at most +3 CPU points** (average) over the same build with the scene off. Over budget: **stop and ask**.
 15. (2026-11-30) **Low Power Mode freezes the scene** (still drawn, not animated).
 
