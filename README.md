@@ -98,6 +98,19 @@ script/test_quiet.sh        # run the tests without them taking the keyboard or 
 `script/test_quiet.sh` takes `swift test` arguments such as `--filter`. The dev app has its own
 bundle identifier, so it runs beside an installed OpenUsage. See [debugging](docs/debugging.md).
 
+### Install this fork
+
+```sh
+script/install_fork.sh
+```
+
+It builds the app (Xcode required), quits the running OpenUsage, moves `/Applications/OpenUsage.app`
+to a dated backup in your home folder, and installs the build in its place under the same name and
+bundle identifier, so your settings carry over. It is signed with your Apple Development identity, or
+ad hoc, so macOS may ask once to let it read your accounts' Keychain items; if it can't, add the
+accounts again. A fork build never updates itself, and reinstalling the official app replaces it.
+`INSTALL_FORK_DRY_RUN=1` prints the steps without doing them.
+
 To learn the code, read the [architecture overview](docs/architecture.md),
 [adding a provider](docs/adding-a-provider.md), and [AGENTS.md](AGENTS.md).
 

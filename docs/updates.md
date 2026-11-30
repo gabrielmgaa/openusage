@@ -22,3 +22,9 @@ go back to stable only. You stay on your current version until the next stable r
   `https://robinebers.github.io/openusage/appcast.xml`.
 - Each download is notarized by Apple and signed by OpenUsage. The app refuses anything that doesn't match.
 - Only the official release build updates. Local developer builds don't.
+
+## Fork builds
+
+A build from `script/build_and_run.sh` or `script/install_fork.sh` has no update feed, so it never
+checks for or installs updates, even installed in `/Applications` as OpenUsage. Reinstalling the
+official app replaces it.

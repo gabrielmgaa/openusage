@@ -34,9 +34,9 @@ Every block matches the closest existing code and tests instead of inventing a s
 
 ## State
 
-- Done: plan; blocks 1, 2, 4 and 3 (in that order). 27 tests green on Linux; the SwiftUI/AppKit code is **not compiled in this session** and must be built on the owner's Mac.
-- To do: block 5 (stop for the owner), blocks 6–8, then `/plan-close` and the end-of-plan report.
-- Next: block 5, `script/measure_energy.sh`, then wait for the owner's build, tests and numbers.
+- Done: plan; blocks 1, 2, 4, 3, 6 and the scripts of 5 and 7. 28 tests green on Linux; the SwiftUI/AppKit code is **not compiled in this session**.
+- To do (owner's Mac): build and run the full suite, the block 5 measurement, the install (block 7), the final measurement (block 8); then `/plan-close` and the end-of-plan report.
+- Next: on the Mac, `swift build && script/test_quiet.sh`, then `./script/build_and_run.sh run` and `./script/measure_energy.sh`.
 - Reviewed up to: nothing reviewed.
 
 ## Blocks
@@ -49,7 +49,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 | 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | done (UI tests: run on macOS) |
 | 5 | [bloco-5-energy-check.md](bloco-5-energy-check.md) | Energy measurement script and mid-plan measurement — **stops for the owner** | script done; measurement pending (owner) |
 | 6 | [bloco-6-menu-bar-flame.md](bloco-6-menu-bar-flame.md) | Flame on the menu bar icon from 80% | done (AppKit tests: run on macOS) |
-| 7 | [bloco-7-fork-install.md](bloco-7-fork-install.md) | Script that builds with the official bundle id and replaces /Applications/OpenUsage.app; README | todo |
+| 7 | [bloco-7-fork-install.md](bloco-7-fork-install.md) | Script that builds with the official bundle id and replaces /Applications/OpenUsage.app; README | script done; install pending (owner) |
 | 8 | [bloco-8-final-energy-check.md](bloco-8-final-energy-check.md) | Final energy measurement with everything on | todo |
 | — | — | `/plan-close` | todo |
 | — | — | End-of-plan report for the owner's manager (`relatorio` skill), after `/plan-close` | todo |

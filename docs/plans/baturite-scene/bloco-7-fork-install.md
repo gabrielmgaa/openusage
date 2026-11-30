@@ -28,8 +28,11 @@ No Swift code, so no seams. Done when: shellcheck is clean; a dry run (`INSTALL_
 
 ## Assumed without asking
 
-(filled during execution)
+- `build_and_run.sh build` already supports `BUNDLE_ID` and stages without launching, so the install script reuses it; `release.sh`, the workflow, the appcast URL and the Sparkle key are untouched.
+- The script refuses to continue if the app does not quit within 10 s, and prints how to restore the backup.
 
 ## Result
 
-(filled with the owner's confirmation)
+`shellcheck` clean; `INSTALL_FORK_DRY_RUN=1 script/install_fork.sh` prints the build, install and open steps without touching anything (on Linux the quit and backup steps are skipped because no OpenUsage runs and `/Applications` does not exist). **The real install is pending on the owner's Mac** (pending 3).
+
+Where to look: `script/install_fork.sh`, `README.md` (Install this fork), `docs/updates.md` (Fork builds).
