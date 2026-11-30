@@ -40,4 +40,9 @@ enum SceneFire: Hashable, Sendable {
 
     /// Whether the menu bar shows its flame: from 80% used, and while the fire is out.
     var isAlerting: Bool { self != .calm }
+
+    /// The menu bar's flame shows only with the scene on, and never while usage is hidden for screen sharing.
+    func showsMenuBarFlame(sceneEnabled: Bool, concealing: Bool) -> Bool {
+        sceneEnabled && !concealing && isAlerting
+    }
 }

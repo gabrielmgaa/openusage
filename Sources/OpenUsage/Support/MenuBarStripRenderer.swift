@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 enum MenuBarStripRenderer {
     static func image(for content: MenuBarContent) -> NSImage? {
-        guard !content.isEmpty else { return content.updateAvailable ? appIconWithUpdateDot : nil }
+        guard !content.isEmpty || content.flame else { return content.updateAvailable ? appIconWithUpdateDot : nil }
         let renderer = ImageRenderer(content: MenuBarTextStrip(content: content))
         renderer.scale = 2
         guard let rendered = renderer.cgImage else { return nil }
@@ -99,6 +99,13 @@ private struct MenuBarTextStrip: View {
             if content.overflow > 0 {
                 overflowCount(content.overflow)
             }
+            if content.items.isEmpty && !content.updateAvailable {
+                Image(nsImage: MenuBarStripRenderer.appIcon)
+                    .renderingMode(.template)
+            }
+            if content.flame {
+                PixelFlame()
+            }
             if content.updateAvailable {
                 Image(nsImage: MenuBarStripRenderer.appIconWithUpdateDot)
                     .renderingMode(.template)
@@ -138,3 +145,34 @@ private struct MenuBarTextStrip: View {
             .foregroundStyle(Color.black)
     }
 }
+
+/// The Baturité scene's flame as a small pixel mark. It stays a template like the rest of the strip, so the
+/// menu bar tints it for light, dark and a highlighted item.
+struct PixelFlame: View {
+    static let rows = [
+        "...#...",
+        "...##..",
+        "..###..",
+        ".####..",
+        ".#####.",
+        "###.##.",
+        "##...##",
+        "##...##",
+        ".##.##.",
+        "..###..",
+    ]
+    static let pixel: CGFloat = 1.5
+
+    var body: some View {
+        Canvas { context, _ in
+            for (y, row) in Self.rows.enumerated() {
+                for (x, cell) in row.enumerated() where cell == "#" {
+                    context.fill(Path(CGRect(x: CGFloat(x) * Self.pixel, y: CGFloat(y) * Self.pixel, width: Self.pixel, height: Self.pixel)),
+                                 with: .color(.black))
+                }
+            }
+        }
+        .frame(width: CGFloat(Self.rows[0].count) * Self.pixel, height: CGFloat(Self.rows.count) * Self.pixel)
+    }
+}
+

@@ -12,14 +12,17 @@ struct MenuBarContent: Equatable {
     let items: [Item]
     var overflow = 0
     var updateAvailable = false
+    /// The Baturité scene's wildfire is burning or out: the top limit is at 80% or more.
+    var flame = false
 
     var isEmpty: Bool { items.isEmpty }
 
     var accessibilityText: String {
         let shown = items.map { "\($0.provider.fullName) \($0.label) \($0.value)" }
         let more = overflow > 0 ? ["\(overflow) more"] : []
+        let flame = flame ? ["Close to the limit"] : []
         let update = updateAvailable ? ["Update available"] : []
-        return (shown + more + update).joined(separator: "; ")
+        return (shown + more + flame + update).joined(separator: "; ")
     }
 }
 

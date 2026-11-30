@@ -35,8 +35,20 @@ Tests follow `MenuBarUpdateIconTests` (`XCTUnwrap` the image, raster it, check `
 
 ## Assumed without asking
 
-(filled during execution)
+- The flame reads the scene's fire from every account (`WidgetDataStore.sceneFire`), so it also shows with **App Icon Only**, next to the app icon; with nothing on the strip and no flame the image stays `nil` (the plain app icon), as before.
+- It never shows while Hide From Screen Share conceals usage, so the icon gives nothing away.
+- The rule lives in `SceneFire.showsMenuBarFlame(sceneEnabled:concealing:)` (pure, tested on Linux); the image tests are in `MenuBarFlameTests`, modeled on `MenuBarUpdateIconTests` with their own `raster` helper (the one there is private).
+- The flame is a 7×10 pixel silhouette at 1.5 pt a pixel (`PixelFlame`).
 
 ## Result
 
-(filled at the end)
+Linux: `SceneFireTests.testTheMenuBarFlameNeedsTheSceneOnAndUsageVisible` green (28 tests total). **Not compiled or run in this session**: `MenuBarStripRenderer`, `StatusItemController` and `MenuBarFlameTests` (AppKit); run `script/test_quiet.sh --filter 'MenuBar'` on the Mac.
+
+/prove:
+
+| Rule broken | Tests that turned red |
+|---|---|
+| Flame shows while screen sharing hides usage | `SceneFireTests.testTheMenuBarFlameNeedsTheSceneOnAndUsageVisible` |
+| Flame shows with the scene off | `SceneFireTests.testTheMenuBarFlameNeedsTheSceneOnAndUsageVisible` |
+
+Where to look: `Support/MenuBarStripRenderer.swift` (`PixelFlame`), `App/StatusItemController.swift` (`updateImage`), `docs/menu-bar.md`.

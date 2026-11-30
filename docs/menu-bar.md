@@ -11,6 +11,9 @@ The strip shows the limits closest to running out. You only choose how many.
 - With nothing running out, or with **App Icon Only**, the strip shows the app icon.
 - With [Hide From Screen Share](privacy.md#screen-sharing) on, it shows the app icon while your screen
   is shared or recorded.
+- While the [Baturité scene](dashboard.md#baturité-scene) is on and its slope is burning (the top
+  Priority limit at 80% used or more, or used up), a small pixel flame shows after the strip, even with
+  **App Icon Only**. It never shows while usage is hidden for screen sharing.
 - When an [update](updates.md) is available, the app icon shows at the end of the strip until the
   update banner goes away.
 - When a provider has more than one account, its mark carries the account name's initials: "Personal"

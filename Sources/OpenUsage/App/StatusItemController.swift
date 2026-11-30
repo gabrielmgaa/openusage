@@ -203,10 +203,15 @@ final class StatusItemController: NSObject {
     }
 
     private func updateImage() {
-        let (accounts, burningFast, limit, updateAvailable) = withObservationTracking {
-            let limit = container.hideFromScreenShare.isConcealing ? .iconOnly : container.dataStore.menuBarLimit
+        let (accounts, burningFast, limit, updateAvailable, flame) = withObservationTracking {
+            let concealing = container.hideFromScreenShare.isConcealing
+            let limit = concealing ? .iconOnly : container.dataStore.menuBarLimit
             let accounts = limit == .iconOnly ? [] : container.dataStore.accounts(in: container.layout.displayGroups)
-            return (accounts, container.dataStore.burningFast, limit, updater.availableUpdateVersion != nil)
+            // The flame follows the scene's fire, which reads every account even when the strip shows only the icon.
+            let flame = container.dataStore
+                .sceneFire(in: container.layout.displayGroups, now: Date())
+                .showsMenuBarFlame(sceneEnabled: container.scene.isEnabled, concealing: concealing)
+            return (accounts, container.dataStore.burningFast, limit, updater.availableUpdateVersion != nil, flame)
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .milliseconds(50))
@@ -214,14 +219,15 @@ final class StatusItemController: NSObject {
             }
         }
         rankingTick?.cancel()
-        showStrip(accounts: accounts, burningFast: burningFast, limit: limit, updateAvailable: updateAvailable)
+        showStrip(accounts: accounts, burningFast: burningFast, limit: limit, updateAvailable: updateAvailable, flame: flame)
     }
 
-    private func showStrip(accounts: [DashboardAccount], burningFast: BurningFast?, limit: MenuBarLimit, updateAvailable: Bool) {
+    private func showStrip(accounts: [DashboardAccount], burningFast: BurningFast?, limit: MenuBarLimit, updateAvailable: Bool, flame: Bool) {
         let now = Date()
         let board = PriorityBoard.make(accounts: accounts, burningFast: burningFast, now: now)
         var content = MenuBarContentBuilder.build(board: board, limit: limit)
         content.updateAvailable = updateAvailable
+        content.flame = flame
         stripGate.show(content) { content in
             statusItem.button?.image = MenuBarStripRenderer.image(for: content)
                 ?? MenuBarStripRenderer.appIcon
@@ -232,7 +238,7 @@ final class StatusItemController: NSObject {
         rankingTick = Task { [weak self] in
             try? await Task.sleep(for: .seconds(30), tolerance: .seconds(1))
             guard !Task.isCancelled else { return }
-            self?.showStrip(accounts: accounts, burningFast: burningFast, limit: limit, updateAvailable: updateAvailable)
+            self?.showStrip(accounts: accounts, burningFast: burningFast, limit: limit, updateAvailable: updateAvailable, flame: flame)
         }
     }
 

@@ -48,7 +48,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 | 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | done (build and UI tests: run on macOS) |
 | 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | done (UI tests: run on macOS) |
 | 5 | [bloco-5-energy-check.md](bloco-5-energy-check.md) | Energy measurement script and mid-plan measurement — **stops for the owner** | script done; measurement pending (owner) |
-| 6 | [bloco-6-menu-bar-flame.md](bloco-6-menu-bar-flame.md) | Flame on the menu bar icon from 80% | todo |
+| 6 | [bloco-6-menu-bar-flame.md](bloco-6-menu-bar-flame.md) | Flame on the menu bar icon from 80% | done (AppKit tests: run on macOS) |
 | 7 | [bloco-7-fork-install.md](bloco-7-fork-install.md) | Script that builds with the official bundle id and replaces /Applications/OpenUsage.app; README | todo |
 | 8 | [bloco-8-final-energy-check.md](bloco-8-final-energy-check.md) | Final energy measurement with everything on | todo |
 | — | — | `/plan-close` | todo |
