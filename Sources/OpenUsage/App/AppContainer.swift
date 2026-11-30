@@ -10,6 +10,7 @@ final class AppContainer {
     let renaming: AccountRenameStore
     let popover = PopoverState()
     let hideFromScreenShare: HideFromScreenShareSetting
+    let scene: SceneSetting
     let telemetry: TelemetryRecorder
     let hubs: CLIProxyHubSync
     @ObservationIgnored private var providers: [AccountProviderRuntime]
@@ -32,6 +33,7 @@ final class AppContainer {
         self.http = http
         self.defaults = defaults
         self.hideFromScreenShare = HideFromScreenShareSetting(defaults: defaults)
+        self.scene = SceneSetting(defaults: defaults)
         let claudeSessions = ClaudeSessions(defaults: defaults)
         self.claudeSessions = claudeSessions
         let providers = ProviderCatalog.make(

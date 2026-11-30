@@ -31,6 +31,14 @@ Warning: moving one onto the other pushes the other 5% along.
 - **Theme.** System, Light, or Dark.
 - **Time Format.** Auto (your macOS locale), 12-hour, or 24-hour.
 
+## Scene
+
+- **Baturité Scene.** Shows Baturité in pixel art behind the usage screen, with the time and the part
+  of the day in a tall header. On by default. Off, the usage screen looks as it did before. See
+  [Dashboard](dashboard.md#baturité-scene).
+- **Season.** Automatic follows Ceará's seasons by the month: rainy from January to June, dry from
+  July to December. Rainy or Dry fixes it. Unavailable while the scene is off.
+
 ## Usage display
 
 - **Show Usage As.** `48% used` or `52% left`, on the dashboard and in the menu bar.

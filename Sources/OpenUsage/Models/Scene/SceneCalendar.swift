@@ -5,6 +5,14 @@ enum SceneSeasonSetting: String, CaseIterable, Sendable {
     case automatic
     case rainy
     case dry
+
+    var label: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .rainy: "Rainy"
+        case .dry: "Dry"
+        }
+    }
 }
 
 /// Ceará's two seasons. The rains run from January to June; the rest of the year the lower slope of the serra

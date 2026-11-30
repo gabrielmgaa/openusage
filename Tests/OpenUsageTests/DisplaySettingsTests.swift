@@ -46,4 +46,71 @@ final class DisplaySettingsTests: QuietWindowTestCase {
         try await waitUntil { Set(subtitles).isSubset(of: texts(in: host)) }
         XCTAssertEqual(texts(in: host).filter(subtitles.contains), subtitles, "each Priority Limits row says what it does under its title")
     }
+
+    func testTheSceneSectionFollowsAppearanceWithItsSeasonPicker() async throws {
+        NSApplication.shared.setValue(true, forKey: "accessibilityEnhancedUserInterface")
+        defer { NSApplication.shared.setValue(false, forKey: "accessibilityEnhancedUserInterface") }
+        let defaults = isolatedDefaults()
+        let container = AppContainer.forTesting(accounts: AccountStore(defaults: defaults, vault: InMemoryCredentialVault()), defaults: defaults)
+        container.popover.screen = .settings
+        container.popover.settingsTab = .display
+        let (window, host) = show(settingsScreen(container, defaults), size: CGSize(width: PanelMetrics.width, height: 1200))
+        defer { window.close() }
+
+        try await waitUntil { self.headings(in: host).contains("Scene") }
+        let headings = headings(in: host)
+        let (appearance, scene, usage) = (headings.firstIndex(of: "Appearance"), headings.firstIndex(of: "Scene"), headings.firstIndex(of: "Usage"))
+        XCTAssertNotNil(appearance)
+        XCTAssertNotNil(usage)
+        XCTAssertTrue(appearance! < scene! && scene! < usage!, "Scene sits between Appearance and Usage: \(headings)")
+        XCTAssertTrue(pickerValues(in: host).contains(SceneSeasonSetting.automatic.label), "the Season picker does not read Automatic")
+    }
+
+    func testTheSeasonPickerIsDisabledWhileTheSceneIsOff() async throws {
+        NSApplication.shared.setValue(true, forKey: "accessibilityEnhancedUserInterface")
+        defer { NSApplication.shared.setValue(false, forKey: "accessibilityEnhancedUserInterface") }
+        let defaults = isolatedDefaults()
+        let container = AppContainer.forTesting(accounts: AccountStore(defaults: defaults, vault: InMemoryCredentialVault()), defaults: defaults)
+        container.popover.screen = .settings
+        container.popover.settingsTab = .display
+        let (window, host) = show(settingsScreen(container, defaults), size: CGSize(width: PanelMetrics.width, height: 1200))
+        defer { window.close() }
+
+        try await waitUntil { self.seasonPicker(in: host) != nil }
+        XCTAssertEqual(seasonPicker(in: host)?.value(forKey: "accessibilityEnabled") as? Bool, true, "Season is disabled with the scene on")
+        container.scene.isEnabled = false
+        try await waitUntil { self.seasonPicker(in: host)?.value(forKey: "accessibilityEnabled") as? Bool == false }
+    }
+
+    private func settingsScreen(_ container: AppContainer, _ defaults: UserDefaults) -> some View {
+        SettingsScreen()
+            .defaultAppStorage(defaults)
+            .environment(container)
+            .environment(container.layout)
+            .environment(container.popover)
+            .environment(container.dataStore)
+            .environment(UpdaterController())
+    }
+
+    private func headings(in element: Any) -> [String] {
+        guard let node = element as? NSObject else { return [] }
+        let heading = node.value(forKey: "accessibilityRole") as? String == "AXHeading" ? node.value(forKey: "accessibilityLabel") as? String : nil
+        return [heading].compactMap { $0 } + (node.value(forKey: "accessibilityChildren") as? [Any] ?? []).flatMap(headings)
+    }
+
+    private func pickerValues(in element: Any) -> [String] {
+        guard let node = element as? NSObject else { return [] }
+        let value = node.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.popUpButton.rawValue
+            ? node.value(forKey: "accessibilityValue") as? String : nil
+        return [value].compactMap { $0 } + (node.value(forKey: "accessibilityChildren") as? [Any] ?? []).flatMap(pickerValues)
+    }
+
+    private func seasonPicker(in element: Any) -> NSObject? {
+        guard let node = element as? NSObject else { return nil }
+        if node.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.popUpButton.rawValue,
+           SceneSeasonSetting.allCases.map(\.label).contains(node.value(forKey: "accessibilityValue") as? String ?? "") {
+            return node
+        }
+        return (node.value(forKey: "accessibilityChildren") as? [Any] ?? []).lazy.compactMap(seasonPicker).first
+    }
 }

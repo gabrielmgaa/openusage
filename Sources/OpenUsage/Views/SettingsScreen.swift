@@ -115,9 +115,24 @@ struct SettingsScreen: View {
                 .onChange(of: appearance) { AppearanceSetting.applyCurrent() }
             picker("Time Format", selection: $timeFormat, options: TimeFormatSetting.allCases.map { ($0, $0.label) })
         }
+        sceneSection
         Section("Usage") {
             picker("Show Usage As", selection: $dataStore.meterStyle, options: WidgetDisplayMode.allCases.map { ($0, $0.label) })
             picker("Reset Times", selection: $dataStore.resetDisplayMode, options: ResetDisplayMode.allCases.map { ($0, $0.label) })
+        }
+    }
+
+    @ViewBuilder
+    private var sceneSection: some View {
+        @Bindable var scene = container.scene
+        Section {
+            Toggle("Baturité Scene", isOn: $scene.isEnabled)
+            picker("Season", selection: $scene.season, options: SceneSeasonSetting.allCases.map { ($0, $0.label) })
+                .disabled(!scene.isEnabled)
+        } header: {
+            Text("Scene")
+        } footer: {
+            SettingsNote("Baturité in pixel art behind your usage. It follows the hour, the season and the town's dates, and the slope catches fire as your top limit runs low.")
         }
     }
 

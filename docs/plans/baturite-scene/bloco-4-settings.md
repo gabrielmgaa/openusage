@@ -38,8 +38,21 @@ Settings tests follow `HideFromScreenShareSettingTests` and `BurningFastTests` (
 
 ## Assumed without asking
 
-(filled during execution)
+- Built **before block 3**: the header needs `container.scene` to know whether the scene is on. Block order in the README updated.
+- The UI lives in a `sceneSection` view after "Appearance" (below Time Format), so `DisplaySettingsTests.testPriorityIconsLeadsTheDisplayTab`, which reads the first seven headings and pickers, needs no change; two new tests cover the section instead.
+- The "popover reacts" seam (`SceneLayoutTests.testTurningTheSceneOffRestoresThePlainUsageScreen`) moves to block 3, where the layout it checks is built.
+- The section's footer explains the scene in one sentence, like the other Display sections.
 
 ## Result
 
-(filled at the end)
+Linux (Swift 6.2): `SceneSettingTests` (4 tests) green; all Linux suites 26 tests green. `DisplaySettingsTests.testTheSceneSectionFollowsAppearanceWithItsSeasonPicker` and `testTheSeasonPickerIsDisabledWhileTheSceneIsOff` need macOS (hosted SwiftUI, accessibility tree) and were **not run in this session**.
+
+/prove:
+
+| Rule broken | Tests that turned red |
+|---|---|
+| Scene off by default | `testTheSceneIsOnWithTheSeasonFollowingTheMonthByDefault`, `testTheSwitchAndTheSeasonSurviveARelaunch` |
+| Season not saved | `testTheSwitchAndTheSeasonSurviveARelaunch` |
+| Wrong default season | `testAnUnknownSavedSeasonFallsBackToAutomatic`, `testTheSceneIsOnWithTheSeasonFollowingTheMonthByDefault` |
+
+Where to look: `Sources/OpenUsage/Stores/SceneSetting.swift`, `SettingsScreen.swift` (`sceneSection`), `docs/settings.md` (Scene).

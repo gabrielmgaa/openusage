@@ -34,8 +34,8 @@ Every block matches the closest existing code and tests instead of inventing a s
 
 ## State
 
-- Done: plan; block 1 (scene rules); block 2 (renderer; 22 tests green on Linux; the SwiftUI view is not compiled here).
-- To do: blocks 3–8, then `/plan-close` and the end-of-plan report.
+- Done: plan; block 1 (scene rules); block 2 (renderer); block 4 (settings, done before block 3). 26 tests green on Linux; SwiftUI/AppKit code is not compiled in this session.
+- To do: blocks 3, 5–8, then `/plan-close` and the end-of-plan report.
 - Next: block 3, the header and layout.
 - Reviewed up to: nothing reviewed.
 
@@ -46,7 +46,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 | 1 | [bloco-1-scene-rules.md](bloco-1-scene-rules.md) | Pure scene rules: phase and light by hour, season, special dates, fire level from the Priority board | done (board tests: run on macOS) |
 | 2 | [bloco-2-scene-drawing.md](bloco-2-scene-drawing.md) | Pixel-art renderer of Baturité (Poster), static layer cache + animated layer, pause policy | done (view: compile on macOS) |
 | 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | todo |
-| 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | todo |
+| 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | done (UI tests: run on macOS) |
 | 5 | [bloco-5-energy-check.md](bloco-5-energy-check.md) | Energy measurement script and mid-plan measurement — **stops for the owner** | todo |
 | 6 | [bloco-6-menu-bar-flame.md](bloco-6-menu-bar-flame.md) | Flame on the menu bar icon from 80% | todo |
 | 7 | [bloco-7-fork-install.md](bloco-7-fork-install.md) | Script that builds with the official bundle id and replaces /Applications/OpenUsage.app; README | todo |
@@ -54,7 +54,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 | — | — | `/plan-close` | todo |
 | — | — | End-of-plan report for the owner's manager (`relatorio` skill), after `/plan-close` | todo |
 
-Order: 1 → 2 → 3 → 4 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → report.
+Order: 1 → 2 → 4 → 3 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → report. (4 moved before 3 on 2026-11-30: the header reads the setting.)
 
 ## Decisions
 
