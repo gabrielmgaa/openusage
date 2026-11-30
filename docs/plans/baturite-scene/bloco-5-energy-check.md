@@ -26,8 +26,10 @@ No Swift code, so no seams. Done when: `script/measure_energy.sh` runs on the ow
 
 ## Assumed without asking
 
-(filled during execution)
+- The owner asked to run every block without stopping, so the chain did not halt here: the script was written and the code-only blocks 6 and 7 went ahead. The budget still governs: no cut is made until the owner's numbers are in, and if they are over budget the owner chooses the cut (a new block).
+- The script finds the app with `pgrep -x OpenUsage`; `docs/debugging.md` says to quit any other OpenUsage first. It gives `SETTLE_SECONDS` (8 s) after Enter to open or close the panel with the global shortcut, because clicking the terminal would close the panel.
+- The closed-panel budget is an absolute 0.2% average CPU (the scene does not draw while closed, so there is no scene-off/on difference to take there).
 
 ## Result
 
-(filled with the owner's table and decision)
+`script/measure_energy.sh` written; `shellcheck` clean; `bash -n` clean. **The measurement itself is pending on the owner's Mac** (pending 2): run it on a local build with `./script/build_and_run.sh run`, then paste the table here.

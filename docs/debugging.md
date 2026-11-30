@@ -14,10 +14,23 @@
 - Only one dev build runs at a time. If one from another folder is running, `run` and `verify` fail
   and print its path.
 
+## Measure energy
+
+```sh
+./script/build_and_run.sh run      # start a local build
+./script/measure_energy.sh         # three 60 s phases: panel closed, open with the scene off, open with it on
+```
+
+- Quit any other OpenUsage first, so the script measures the right one.
+- It samples with `top` (no sudo) and prints a Markdown table of average and peak CPU and energy per
+  phase, with the Baturité scene's budget: nothing extra with the panel closed, at most 3 CPU points
+  more with it open.
+- `PHASE_SECONDS=120 ./script/measure_energy.sh` samples longer.
+
 ## Read the logs
 
 OpenUsage logs through unified logging under the subsystem `OpenUsage`, with categories such as
-`refresh`, `http`, `auth`, `updates`, and `config`.
+`refresh`, `http`, `auth`, `updates`, `config`, and `scene`.
 
 ```sh
 log stream --info --predicate 'subsystem == "OpenUsage"'
