@@ -41,8 +41,34 @@ Tests follow `MeterSeverityTests` and `PriorityBoardTests`: fixed `now`, a `Cale
 
 ## Assumed without asking
 
-(filled during execution)
+- The board-reading code (`SceneFire.make(board:)`, `SceneState.make(…board:…)`) lives in its own file, `Scene+PriorityBoard.swift`, so the four rule files depend only on Foundation. `SceneState`'s core `make` takes a `SceneFire` instead of a board. Reason: the rules can be built and tested on Linux, where `PriorityBoard`'s dependencies (CryptoKit, AppKit) don't exist.
+- `SceneFireTests` tests the bands on `SceneFire.Reading`; the board seams moved to `SceneFireBoardTests` (same test names as planned). `SceneTestCalendar.swift` is a small test helper for dates in a fixed time zone.
+- `SceneRGB` (0…1 per channel, `init(hex:)`) carries the prototype's colors; `SceneSkyBody` names the sun/moon arc.
+- Used percent is rounded to a whole percent, like `WidgetData.severity`. A limit at 100% that is not yet "spent" stays a blaze at full intensity.
+- `isAlerting` (true for flame, blaze and out) is added now for block 6.
+- Swift 6.2 for Linux was installed in the session scratchpad (environment allows `download.swift.org`) to run the pure tests here.
 
 ## Result
 
-(filled at the end: /prove table, commits, "Where to look")
+Linux (Swift 6.2): the pure suites `SceneClockTests`, `SceneCalendarTests`, `SceneFireTests` and `SceneStateTests` run 12 tests, all green. `SceneFireBoardTests` needs macOS (`script/test_quiet.sh --filter SceneFireBoardTests`); it was written against the same helpers as `PriorityBoardTests` but **not run in this session**.
+
+One real fix came out of the first run: at an exact key hour the light came back off by a rounding error; `SceneLight.at` now returns the key itself.
+
+/prove — one production rule broken at a time, then restored:
+
+| Rule broken | Tests that turned red |
+|---|---|
+| Pôr do sol ends at 19:00 | `SceneClockTests.testEachHourFallsInItsPhaseOfTheDay` |
+| No exact light at a key hour | `SceneClockTests.testTheLightBlendsBetweenKeysAndWrapsAtMidnight` |
+| Sun gone at 18:00 | `SceneClockTests.testTheSunCrossesTheSkyByDayAndTheMoonByNight` |
+| Rains end in May | `SceneCalendarTests.testTheSeasonFollowsTheMonthUnlessItIsFixed`, `SceneStateTests.testTheSceneReadsTheInjectedCalendar` |
+| São João starts on the 21st | `SceneCalendarTests.testEachDateShowsOnlyInsideItsWindow` |
+| Friday night until 03:00 | `SceneCalendarTests.testEachDateShowsOnlyInsideItsWindow` |
+| Friday night beats Christmas | `SceneCalendarTests.testChristmasThenSaoJoaoWinOverFridayNight` |
+| Flame from 81% | `SceneFireTests.testTheFireBandsFollowTheUsedPercent` |
+| Blaze from 96% | `SceneFireTests.testTheFireBandsFollowTheUsedPercent` |
+| Used up does not put the fire out | `SceneFireTests.testNoTopLimitMeansNoFireAndAUsedUpLimitPutsItOut` |
+| Flame alert gone when out | `SceneFireTests.testTheMenuBarFlameShowsFromEightyPercentAndWhileTheFireIsOut` |
+| State ignores the fixed season | `SceneStateTests.testTheStateCarriesTheFireAndTheSeasonSetting` |
+
+Where to look: `Sources/OpenUsage/Models/Scene/` (5 files, all under 120 lines) and `Tests/OpenUsageTests/Scene*.swift`.

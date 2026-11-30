@@ -34,16 +34,16 @@ Every block matches the closest existing code and tests instead of inventing a s
 
 ## State
 
-- Done: plan.
-- To do: blocks 1–8, then `/plan-close` and the end-of-plan report.
-- Next: block 1, create `Sources/OpenUsage/Models/Scene/SceneClock.swift` with its test first.
+- Done: plan; block 1 (scene rules; pure tests green on Linux, board tests pending a macOS run).
+- To do: blocks 2–8, then `/plan-close` and the end-of-plan report.
+- Next: block 2, create `Sources/OpenUsage/Support/SceneNoise.swift` with `SceneNoiseTests` first.
 - Reviewed up to: nothing reviewed.
 
 ## Blocks
 
 | Block | File | What | Status |
 |---|---|---|---|
-| 1 | [bloco-1-scene-rules.md](bloco-1-scene-rules.md) | Pure scene rules: phase and light by hour, season, special dates, fire level from the Priority board | todo |
+| 1 | [bloco-1-scene-rules.md](bloco-1-scene-rules.md) | Pure scene rules: phase and light by hour, season, special dates, fire level from the Priority board | done (board tests: run on macOS) |
 | 2 | [bloco-2-scene-drawing.md](bloco-2-scene-drawing.md) | Pixel-art renderer of Baturité (Poster), static layer cache + animated layer, pause policy | todo |
 | 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | todo |
 | 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | todo |
@@ -92,4 +92,5 @@ Order: 1 → 2 → 3 → 4 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → 
 |---|---|---|---|
 | 1 | Pixelify Sans TTF and OFL license file must be added to the repo (google/fonts); the cloud session cannot reach the font host | Block 3 | Owner, or a session with network access to the font source |
 | 2 | Energy measurement runs on the owner's Mac | Blocks 5 and 8 | Owner |
+| 4 | Run the full suite on macOS: `script/test_quiet.sh --filter 'Scene'` (covers `SceneFireBoardTests`, which cannot run on Linux) | Block 1 | Owner |
 | 3 | Install runs on the owner's Mac; the first launch may ask for Keychain access or need accounts re-added | Block 7 | Owner |
