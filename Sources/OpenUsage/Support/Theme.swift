@@ -80,11 +80,21 @@ extension View {
 }
 
 private struct CardSurfaceModifier: ViewModifier {
+    @Environment(\.sceneBackdrop) private var overScene
+
     func body(content: Content) -> some View {
         content.background {
-            Theme.cardShape
-                .fill(Theme.cardFill)
-                .overlay { Theme.cardShape.strokeBorder(Theme.hairline, lineWidth: 0.5) }
+            if overScene {
+                // Dark glass over the Baturité scene: the blur keeps the pixel art behind from fighting the text.
+                Theme.cardShape
+                    .fill(.ultraThinMaterial)
+                    .overlay { Theme.cardShape.fill(Color.black.opacity(0.34)) }
+                    .overlay { Theme.cardShape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5) }
+            } else {
+                Theme.cardShape
+                    .fill(Theme.cardFill)
+                    .overlay { Theme.cardShape.strokeBorder(Theme.hairline, lineWidth: 0.5) }
+            }
         }
     }
 }

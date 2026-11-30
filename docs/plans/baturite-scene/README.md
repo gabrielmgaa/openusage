@@ -34,9 +34,9 @@ Every block matches the closest existing code and tests instead of inventing a s
 
 ## State
 
-- Done: plan; block 1 (scene rules); block 2 (renderer); block 4 (settings, done before block 3). 26 tests green on Linux; SwiftUI/AppKit code is not compiled in this session.
-- To do: blocks 3, 5–8, then `/plan-close` and the end-of-plan report.
-- Next: block 3, the header and layout.
+- Done: plan; blocks 1, 2, 4 and 3 (in that order). 27 tests green on Linux; the SwiftUI/AppKit code is **not compiled in this session** and must be built on the owner's Mac.
+- To do: block 5 (stop for the owner), blocks 6–8, then `/plan-close` and the end-of-plan report.
+- Next: block 5, `script/measure_energy.sh`, then wait for the owner's build, tests and numbers.
 - Reviewed up to: nothing reviewed.
 
 ## Blocks
@@ -45,7 +45,7 @@ Every block matches the closest existing code and tests instead of inventing a s
 |---|---|---|---|
 | 1 | [bloco-1-scene-rules.md](bloco-1-scene-rules.md) | Pure scene rules: phase and light by hour, season, special dates, fire level from the Priority board | done (board tests: run on macOS) |
 | 2 | [bloco-2-scene-drawing.md](bloco-2-scene-drawing.md) | Pixel-art renderer of Baturité (Poster), static layer cache + animated layer, pause policy | done (view: compile on macOS) |
-| 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | todo |
+| 3 | [bloco-3-header-layout.md](bloco-3-header-layout.md) | Scene behind the usage screen, tall header with pixel clock, glass cards, panel height | done (build and UI tests: run on macOS) |
 | 4 | [bloco-4-settings.md](bloco-4-settings.md) | Display › Scene: on/off toggle and season override | done (UI tests: run on macOS) |
 | 5 | [bloco-5-energy-check.md](bloco-5-energy-check.md) | Energy measurement script and mid-plan measurement — **stops for the owner** | todo |
 | 6 | [bloco-6-menu-bar-flame.md](bloco-6-menu-bar-flame.md) | Flame on the menu bar icon from 80% | todo |
@@ -90,7 +90,6 @@ Order: 1 → 2 → 4 → 3 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → 
 
 | # | Pending | Origin | Needs |
 |---|---|---|---|
-| 1 | Pixelify Sans TTF and OFL license file must be added to the repo (google/fonts); the cloud session cannot reach the font host | Block 3 | Owner, or a session with network access to the font source |
 | 2 | Energy measurement runs on the owner's Mac | Blocks 5 and 8 | Owner |
 | 4 | Run the full suite on macOS: `script/test_quiet.sh --filter 'Scene'` (covers `SceneFireBoardTests`, which cannot run on Linux) | Block 1 | Owner |
 | 3 | Install runs on the owner's Mac; the first launch may ask for Keychain access or need accounts re-added | Block 7 | Owner |

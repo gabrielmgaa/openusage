@@ -255,6 +255,24 @@ struct DashboardView: View {
 
     @ViewBuilder
     private func screenView(_ screen: PopoverScreen, includeChrome: Bool = true) -> some View {
+        if screen == .dashboard && container.scene.isEnabled {
+            barredScreen(screen, includeChrome: includeChrome)
+                .environment(\.sceneBackdrop, true)
+                .environment(\.colorScheme, .dark)
+                .background {
+                    BaturiteSceneView(
+                        fire: container.dataStore.sceneFire(in: layout.displayGroups, now: .now),
+                        season: container.scene.season,
+                        isShown: popover.popoverShown
+                    )
+                }
+        } else {
+            barredScreen(screen, includeChrome: includeChrome)
+        }
+    }
+
+    @ViewBuilder
+    private func barredScreen(_ screen: PopoverScreen, includeChrome: Bool) -> some View {
         scrollBody(for: screen)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom

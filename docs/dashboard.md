@@ -134,3 +134,26 @@ cards. **Install Update** opens the update window, and ✕ hides the card until 
 | ⌘, | Open or close Settings |
 
 A global shortcut, recorded in Settings, toggles the panel from anywhere.
+
+## Baturité scene
+
+While the scene is on (Settings › Display › Scene), the usage screen shows Baturité in pixel art: the
+serra with its chapel, the Mosteiro, the waterfall, the town, the Matriz, the plaza and the station.
+A tall header holds the Priority and All Usage tabs, the time and the part of the day, and the cards
+turn to dark glass over the scene. Accounts and Settings keep their plain background.
+
+Everything that changes happens inside the scene:
+
+- **Hour.** The light, the sun and the moon follow the Mac's clock; at night the windows light up.
+- **Morning.** Mist crosses the serra.
+- **Season.** Rainy (January to June): the serra is green and the sky overcast. Dry (July to
+  December): the lower slope turns brown. Settings can fix either.
+- **Dates.** São João (20 to 30 June): bunting, a bonfire and lanterns. Christmas (20 December to 6
+  January): lights on the Matriz and a star on the serra. Friday night: string lights over the plaza.
+- **Usage.** The limit at the top of Priority, the same one the menu bar leads with, sets a wildfire
+  on the slope: a small fire from 80% used, a blaze from 95%, and once it is used up the fire is out
+  and the burnt slope keeps smoking.
+
+The scene moves only while the panel is open, and stays still with Reduce Motion or Low Power Mode
+on.
+

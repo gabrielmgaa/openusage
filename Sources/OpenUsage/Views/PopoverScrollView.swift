@@ -31,6 +31,7 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
     let top: Top
     let bottom: Bottom
     @State private var underBottom: CGFloat = 0
+    @Environment(\.sceneBackdrop) private var overScene
 
     func body(content: Content) -> some View {
         let barred = content
@@ -41,8 +42,9 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
             } action: { _, under in
                 underBottom = under
             }
+            .modifier(SceneHeaderMask(isActive: overScene))
             .safeAreaInset(edge: .top, spacing: 0) {
-                top.background(Theme.panelBody)
+                top.background(overScene ? Color.clear : Theme.panelBody)
             }
         if #available(macOS 26, *) {
             barred
@@ -56,6 +58,26 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
                         .padding(.top, -FooterFrost.reach)
                 }
             }
+        }
+    }
+}
+
+/// Over the scene the top bar is clear, so content is masked off under it instead of hidden by a fill. Only
+/// there: a mask composites the page into a layer, which the plain panel's glass cards must not go through.
+private struct SceneHeaderMask: ViewModifier {
+    let isActive: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isActive {
+            content.mask(alignment: .top) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: SceneHeader<EmptyView>.height)
+                    Rectangle()
+                }
+            }
+        } else {
+            content
         }
     }
 }

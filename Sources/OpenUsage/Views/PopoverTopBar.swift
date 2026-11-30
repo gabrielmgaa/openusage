@@ -10,10 +10,16 @@ struct PopoverTopBar: View {
     var body: some View {
         switch screen {
         case .dashboard:
-            CapsuleSegments(options: DashboardTab.allCases.map { ($0, $0.label) }, selection: Bindable(popover).dashboardTab)
-                .padding(.horizontal, PanelMetrics.margin)
-                .padding(.top, PanelMetrics.margin)
-                .padding(.bottom, DashboardContentView.barGap)
+            if container.scene.isEnabled {
+                SceneHeader {
+                    CapsuleSegments(options: DashboardTab.allCases.map { ($0, $0.label) }, selection: Bindable(popover).dashboardTab)
+                }
+            } else {
+                CapsuleSegments(options: DashboardTab.allCases.map { ($0, $0.label) }, selection: Bindable(popover).dashboardTab)
+                    .padding(.horizontal, PanelMetrics.margin)
+                    .padding(.top, PanelMetrics.margin)
+                    .padding(.bottom, DashboardContentView.barGap)
+            }
         case .accounts:
             if let providerID = popover.customizeProviderID, let provider = layout.provider(id: providerID) {
                 navigationBar(back: { popover.back() }) {

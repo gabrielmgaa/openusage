@@ -59,6 +59,8 @@ files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
 - **Priority limits.** Choose how much left turns a limit orange or red, and see limits you're burning
   through too fast while they still have plenty left.
 - **Global shortcut.** Toggle the panel from anywhere.
+- **[Baturité scene](docs/dashboard.md#baturité-scene).** A pixel-art Baturité behind your usage that follows the hour,
+  the season and the town's dates, and catches fire as your top limit runs low.
 - **[Command line](docs/cli.md).** Your usage as JSON, for scripts and agents.
 - **[Automatic updates](docs/updates.md).** Signed, notarized updates, with an optional beta channel.
 - **[Proxy support](docs/proxy.md).** Route provider requests through a SOCKS5, HTTP, or HTTPS proxy.
