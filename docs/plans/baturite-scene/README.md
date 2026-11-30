@@ -90,6 +90,9 @@ Order: 1 → 2 → 4 → 3 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → 
 
 | # | Pending | Origin | Needs |
 |---|---|---|---|
-| 2 | Energy measurement runs on the owner's Mac | Blocks 5 and 8 | Owner |
-| 4 | Run the full suite on macOS: `script/test_quiet.sh --filter 'Scene'` (covers `SceneFireBoardTests`, which cannot run on Linux) | Block 1 | Owner |
-| 3 | Install runs on the owner's Mac; the first launch may ask for Keychain access or need accounts re-added | Block 7 | Owner |
+| 1 | Build and run the whole suite on macOS: `swift build`, then `script/test_quiet.sh` (and the focus tests per AGENTS.md if headers changed: `swift test --filter 'InlineRenameFocusTests|UpdateControlsTests'`). The SwiftUI/AppKit code of blocks 2–4 and 6 was never compiled in the cloud session | Blocks 2, 3, 4, 6 | Owner |
+| 2 | Energy measurement: `./script/build_and_run.sh run`, then `./script/measure_energy.sh`; paste the table into block 5 | Block 5 | Owner |
+| 3 | Install on the Mac with `script/install_fork.sh`; the first launch may ask for Keychain access or need accounts re-added | Block 7 | Owner |
+| 4 | Final measurement on the installed app (block 8) | Block 8 | Owner |
+| 5 | Delete the old remote branch `claude/youthful-lamport-4cdo4n` (the session's proxy refuses branch deletion) | Branch rename | Owner |
+| 6 | Screenshots of the usage screen (noon, sunset, night, blaze, São João) for the PR | Block 3, PR | Owner (taken on the Mac) |
