@@ -1,11 +1,12 @@
 import Foundation
 
-/// Draws Baturité on a pixel grid 0.4 of the panel's points: 136 pixels across the 340 pt panel. The static
+/// Draws Baturité on a pixel grid half the panel's points: 170 pixels across the 340 pt panel, each pixel four
+/// screen pixels on a Retina display. The static
 /// layers are drawn once per change of light (five-minute steps), season, date or burnt area and reused; only
 /// the moving layers are drawn each frame.
 @MainActor
 final class BaturiteSceneRenderer {
-    nonisolated static let pixelsPerPoint: Double = 0.4
+    nonisolated static let pixelsPerPoint: Double = 0.5
 
     struct Frame {
         let background: PixelCanvas
@@ -36,8 +37,8 @@ final class BaturiteSceneRenderer {
     func frame(for state: SceneState, width: Int, height: Int, time: Double) -> Frame {
         let layers = staticLayers(for: state, width: width, height: height)
         let scale = Double(width) / BaturiteGeometry.width
-        var behind = PixelCanvas(width: width, height: height, scale: scale)
-        var front = PixelCanvas(width: width, height: height, scale: scale)
+        var behind = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
+        var front = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
         let stepped = steppedState(state)
         BaturiteAnimatedLayer.behind(for: stepped, time: time, canvas: &behind)
         BaturiteAnimatedLayer.front(for: stepped, time: time, canvas: &front)
@@ -50,8 +51,8 @@ final class BaturiteSceneRenderer {
         if key == cachedKey, let cached { return cached }
         let stepped = steppedState(state)
         let scale = Double(width) / BaturiteGeometry.width
-        var background = PixelCanvas(width: width, height: height, scale: scale)
-        var foreground = PixelCanvas(width: width, height: height, scale: scale)
+        var background = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
+        var foreground = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
         BaturiteStaticLayer.background(for: stepped, canvas: &background)
         BaturiteStaticLayer.foreground(for: stepped, canvas: &foreground)
         staticRenderCount += 1

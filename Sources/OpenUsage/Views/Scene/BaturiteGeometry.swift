@@ -1,9 +1,12 @@
 import Foundation
 
 /// Where everything in Baturité stands, in the scene's logical points: 372 wide, the serra across the top, the
-/// town from y 172 down. Built once from fixed seeds, so the town looks the same on every launch.
+/// town from y 172 down to the panel's bottom. Built once from fixed seeds, so the town looks the same on every
+/// launch.
 enum BaturiteGeometry {
     static let width: Double = 372
+    /// How far the whole scene sits below the panel's top, so the segments and the clock stand on open sky.
+    static let skyLift: Double = 48
     static let serraBase: Double = 178
     static let townTop: Double = 172
 
@@ -50,7 +53,8 @@ enum BaturiteGeometry {
     static let roofs: [Roof] = {
         var random = SceneRandom(seed: 33)
         var roofs: [Roof] = []
-        for row in 0..<11 {
+        // Enough rows to reach the bottom of the tallest panel; the near rows sit under the cards.
+        for row in 0..<26 {
             let rowY = 176 + Double(row * row) * 0.9 + Double(row) * 8
             let rowHeight = 5 + Double(row) * 0.9
             var x = -8 + random.next() * 6
@@ -84,8 +88,8 @@ enum BaturiteGeometry {
         static func radius(for fire: SceneFire) -> Double {
             switch fire {
             case .calm: 0
-            // Out keeps the largest blaze's burnt area: ground does not grow back when a limit runs out.
-            case .out: 160
+            // Out leaves a little more than the largest blaze burnt: ground does not grow back when a limit runs out.
+            case .out: 170
             case .flame(let intensity), .blaze(let intensity): 30 + intensity * 130
             }
         }

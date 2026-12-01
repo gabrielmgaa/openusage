@@ -139,8 +139,9 @@ A global shortcut, recorded in Settings, toggles the panel from anywhere.
 
 While the scene is on (Settings › Display › Scene), the usage screen shows Baturité in pixel art: the
 serra with its chapel, the Mosteiro, the waterfall, the town, the Matriz, the plaza and the station.
-A tall header holds the Priority and All Usage tabs, the time and the part of the day, and the cards
-turn to dark glass over the scene. Accounts and Settings keep their plain background.
+A tall header holds the Priority and All Usage tabs, then the time and the part of the day on open
+sky; the cards scroll below the header and turn to dark glass over the town, which fades into shadow
+toward the bottom. Accounts and Settings keep their plain background.
 
 Everything that changes happens inside the scene:
 

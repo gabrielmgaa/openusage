@@ -33,8 +33,9 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
     @State private var underBottom: CGFloat = 0
     @Environment(\.sceneBackdrop) private var overScene
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        let barred = content
+        let tracked = content
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 let below = geometry.contentSize.height + geometry.contentInsets.bottom
                     - geometry.containerSize.height - geometry.contentOffset.y
@@ -42,10 +43,21 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
             } action: { _, under in
                 underBottom = under
             }
-            .modifier(SceneHeaderMask(isActive: overScene))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                top.background(overScene ? Color.clear : Theme.panelBody)
+        if overScene {
+            // Over the scene the top bar is clear, so the page starts below it instead of scrolling under it.
+            VStack(spacing: 0) {
+                top
+                withBottomBar(tracked)
             }
+        } else {
+            withBottomBar(tracked.safeAreaInset(edge: .top, spacing: 0) {
+                top.background(Theme.panelBody)
+            })
+        }
+    }
+
+    @ViewBuilder
+    private func withBottomBar(_ barred: some View) -> some View {
         if #available(macOS 26, *) {
             barred
                 .safeAreaBar(edge: .bottom, spacing: 0) { bottom }
@@ -58,26 +70,6 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
                         .padding(.top, -FooterFrost.reach)
                 }
             }
-        }
-    }
-}
-
-/// Over the scene the top bar is clear, so content is masked off under it instead of hidden by a fill. Only
-/// there: a mask composites the page into a layer, which the plain panel's glass cards must not go through.
-private struct SceneHeaderMask: ViewModifier {
-    let isActive: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if isActive {
-            content.mask(alignment: .top) {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: SceneHeader<EmptyView>.height)
-                    Rectangle()
-                }
-            }
-        } else {
-            content
         }
     }
 }

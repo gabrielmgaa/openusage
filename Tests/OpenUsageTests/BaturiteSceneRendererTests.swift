@@ -18,11 +18,12 @@ final class BaturiteSceneRendererTests: XCTestCase {
     private func count(_ canvas: PixelCanvas, matching colors: [SceneRGB], belowY maxY: Double? = nil,
                        inside region: (x: ClosedRange<Double>, y: ClosedRange<Double>)? = nil) -> Int {
         let targets = Set(colors.map { [UInt8(($0.red * 255).rounded()), UInt8(($0.green * 255).rounded()), UInt8(($0.blue * 255).rounded())] })
-        let rows = Int(((maxY ?? canvas.logicalHeight) * canvas.scale).rounded(.down))
         var found = 0
-        for y in 0..<min(rows, canvas.height) {
+        for y in 0..<canvas.height {
             for x in 0..<canvas.width {
-                if let region, !(region.x.contains(Double(x) / canvas.scale) && region.y.contains(Double(y) / canvas.scale)) { continue }
+                let point = canvas.point(px: x, py: y)
+                if let maxY, point.y >= maxY { continue }
+                if let region, !(region.x.contains(point.x) && region.y.contains(point.y)) { continue }
                 let p = canvas.rgba(x: x, y: y)
                 if p.alpha == 255, targets.contains([p.red, p.green, p.blue]) { found += 1 }
             }
@@ -31,8 +32,8 @@ final class BaturiteSceneRendererTests: XCTestCase {
     }
 
     func testTheSceneIsDrawnOnTheSmallPixelGrid() {
-        XCTAssertEqual(grid.width, 136, "340 pt at 0.4 pixels a point")
-        XCTAssertEqual(grid.height, 224)
+        XCTAssertEqual(grid.width, 170, "340 pt at half a pixel a point")
+        XCTAssertEqual(grid.height, 280)
         let background = BaturiteSceneRenderer().staticLayers(for: state(), width: grid.width, height: grid.height).background
 
         var colors = Set<[UInt8]>()

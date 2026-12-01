@@ -70,3 +70,13 @@ Found by the tests:
 | Random without a seed | `SceneNoiseTests.testTheSameSeedDrawsTheSameScene` |
 
 Where to look: `Sources/OpenUsage/Views/Scene/` and `Sources/OpenUsage/Support/SceneNoise.swift`.
+
+## Rework (2026-12-01)
+
+On the owner's Mac the scene looked much worse than the prototype: stepped edges, the sun behind the segments, the clock over the buildings, and an empty beige field below a town that stopped halfway. The owner chose "redo it crisper". Changes:
+
+- Grid 0.5 px per point (170×280 for 340×560 pt), four screen pixels per scene pixel on Retina.
+- `PixelCanvas` blends the edge pixels of ellipses and polygons by coverage (4×4 samples), as the prototype's canvas did; rectangles still snap to whole pixels.
+- The whole scene sits `BaturiteGeometry.skyLift` (48 pt) lower, so the segments and the clock stand on open sky; the sun and the moon cross only the right half of the sky.
+- The town runs to the bottom of the tallest panel and fades into shadow from y 330 (`groundShade`), so no empty ground shows under the cards.
+- The out fire leaves radius 170 (blaze max 160): with blended edges an equal radius counted fewer burnt pixels.

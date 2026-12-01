@@ -22,6 +22,7 @@ enum BaturiteStaticLayer {
         plaza(state, &canvas)
         BaturiteBuildings.station(on: &canvas, state: state, night: night)
         BaturiteBuildings.matriz(on: &canvas, state: state, night: night)
+        groundShade(state, &canvas)
     }
 
     /// The sky's two ends after the weather: overcast in the rains, orange with smoke while the slope burns,
@@ -46,8 +47,11 @@ enum BaturiteStaticLayer {
     private static func sky(_ state: SceneState, _ canvas: inout PixelCanvas) {
         let (top, horizon) = skyColors(for: state)
         canvas.fill(horizon)
-        for band in 0..<8 {
-            canvas.rect(x: 0, y: Double(band) * 12, width: G.width, height: 13, top.mixed(with: horizon, by: Double(band) / 7))
+        // Flat bands from the panel's top to the serra, as a poster's sky.
+        let bands = 10, step = (96 + G.skyLift) / Double(bands)
+        for band in 0..<bands {
+            canvas.rect(x: 0, y: Double(band) * step - G.skyLift, width: G.width, height: step + 1,
+                        top.mixed(with: horizon, by: Double(band) / Double(bands - 1)))
         }
     }
 
@@ -58,7 +62,8 @@ enum BaturiteStaticLayer {
         case .moon(let arc): (arc, false)
         }
         guard (0...1).contains(arc) else { return }
-        let x = G.width * (0.12 + 0.76 * arc), y = 92 - sin(Double.pi * arc) * 66
+        // The sun and the moon cross the right half of the sky, clear of the clock on the left.
+        let x = G.width * (0.46 + 0.46 * arc), y = 92 - sin(Double.pi * arc) * 66
         if isSun && state.season == .rainy {
             canvas.circle(x: x, y: y, radius: 14, horizon.mixed(with: SceneRGB(hex: 0xFFFAEB), by: 0.4))
             return
@@ -132,6 +137,18 @@ enum BaturiteStaticLayer {
             canvas.ellipse(x: 352 + cos(angle) * 16, y: 430 + sin(angle) * 8, radiusX: 14, radiusY: 3.5, lit(.palm, state))
         }
         canvas.rect(x: 351, y: 430, width: 3, height: 110, lit(.trunk, state))
+    }
+
+    /// The near town fades into shadow toward the panel's bottom, where the cards sit, so no bright empty ground
+    /// shows under them and the glass stays dark.
+    private static func groundShade(_ state: SceneState, _ canvas: inout PixelCanvas) {
+        let (start, end) = (330.0, max(canvas.logicalHeight, 331))
+        let dusk = SceneRGB(hex: 0x1C1410)
+        let steps = 14, step = (end - start) / Double(steps)
+        for i in 0..<steps {
+            canvas.rect(x: 0, y: start + Double(i) * step, width: G.width, height: step, dusk,
+                        alpha: 0.7 * Double(i + 1) / Double(steps))
+        }
     }
 
     private static func profile(_ height: (Double) -> Double, bottom: Double) -> [(x: Double, y: Double)] {

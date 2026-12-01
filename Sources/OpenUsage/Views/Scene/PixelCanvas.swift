@@ -1,24 +1,38 @@
 import Foundation
 
-/// A small RGBA bitmap the scene is drawn into, one pixel at a time and never smoothed: a shape covers a pixel
-/// when the pixel's center falls inside it, which is what keeps pixel art crisp. Shapes are given in the
-/// scene's logical points (372 wide) and `scale` maps them to pixels.
+/// A small RGBA bitmap the scene is drawn into. Rectangles snap to whole pixels, which keeps windows and roofs
+/// crisp; round and slanted shapes blend their edge pixels by how much of each they cover, as the approved
+/// prototype's canvas did, so the serra and the domes don't step. Shapes are given in the scene's logical
+/// points (372 wide): `scale` maps them to pixels and `lift` pushes the whole scene down, leaving sky above it.
 struct PixelCanvas: Equatable, Sendable {
     let width: Int
     let height: Int
     let scale: Double
+    let lift: Double
     /// Straight (not premultiplied) RGBA, row by row from the top.
     private(set) var pixels: [UInt8]
 
-    init(width: Int, height: Int, scale: Double) {
+    /// Edge pixels are sampled on a grid this many samples across.
+    private static let samples = 4
+
+    init(width: Int, height: Int, scale: Double, lift: Double = 0) {
         self.width = width
         self.height = height
         self.scale = scale
+        self.lift = lift
         pixels = Array(repeating: 0, count: width * height * 4)
     }
 
-    /// The scene's logical height for this canvas.
-    var logicalHeight: Double { Double(height) / scale }
+    /// The scene's logical height below its top, for this canvas.
+    var logicalHeight: Double { Double(height) / scale - lift }
+
+    /// The scene point at a pixel's center.
+    func point(px: Int, py: Int) -> (x: Double, y: Double) {
+        ((Double(px) + 0.5) / scale, (Double(py) + 0.5) / scale - lift)
+    }
+
+    private func pixelX(_ x: Double) -> Double { x * scale }
+    private func pixelY(_ y: Double) -> Double { (y + lift) * scale }
 
     /// A pixel's color and alpha, each 0...255.
     func rgba(x: Int, y: Int) -> (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) {
@@ -41,16 +55,16 @@ struct PixelCanvas: Equatable, Sendable {
         pixels[i + 3] = UInt8((out * 255).rounded())
     }
 
-    /// Fills the canvas, for the sky.
+    /// Fills the whole canvas, the lifted sky included.
     mutating func fill(_ color: SceneRGB) {
-        rect(x: 0, y: 0, width: Double(width) / scale, height: logicalHeight, color)
+        rect(x: 0, y: -lift, width: Double(width) / scale, height: Double(height) / scale, color)
     }
 
     /// A rectangle in logical points. A sliver thinner than a pixel still draws one pixel.
     mutating func rect(x: Double, y: Double, width w: Double, height h: Double, _ color: SceneRGB, alpha: Double = 1,
                        clip: ((Int, Int) -> Bool)? = nil) {
-        let x0 = Int((x * scale).rounded(.down)), y0 = Int((y * scale).rounded(.down))
-        let x1 = max(x0 + 1, Int(((x + w) * scale).rounded(.down))), y1 = max(y0 + 1, Int(((y + h) * scale).rounded(.down)))
+        let x0 = Int(pixelX(x).rounded(.down)), y0 = Int(pixelY(y).rounded(.down))
+        let x1 = max(x0 + 1, Int(pixelX(x + w).rounded(.down))), y1 = max(y0 + 1, Int(pixelY(y + h).rounded(.down)))
         let (rows, columns) = ((max(y0, 0), min(y1, height)), (max(x0, 0), min(x1, width)))
         guard rows.0 < rows.1, columns.0 < columns.1 else { return }
         for py in rows.0..<rows.1 {
@@ -68,52 +82,75 @@ struct PixelCanvas: Equatable, Sendable {
     mutating func ellipse(x cx: Double, y cy: Double, radiusX rx: Double, radiusY ry: Double, _ color: SceneRGB,
                           alpha: Double = 1, clip: ((Int, Int) -> Bool)? = nil) {
         guard rx > 0, ry > 0 else { return }
-        let px0 = Int(((cx - rx) * scale).rounded(.down)), px1 = Int(((cx + rx) * scale).rounded(.up))
-        let py0 = Int(((cy - ry) * scale).rounded(.down)), py1 = Int(((cy + ry) * scale).rounded(.up))
+        let (pcx, pcy, prx, pry) = (pixelX(cx), pixelY(cy), rx * scale, ry * scale)
+        let n = Self.samples
         var drew = false
-        let (rows, columns) = ((max(py0, 0), min(py1, height - 1)), (max(px0, 0), min(px1, width - 1)))
-        guard rows.0 <= rows.1, columns.0 <= columns.1 else { return }
-        for py in rows.0...rows.1 {
-            for px in columns.0...columns.1 {
-                let dx = ((Double(px) + 0.5) / scale - cx) / rx, dy = ((Double(py) + 0.5) / scale - cy) / ry
-                guard dx * dx + dy * dy <= 1, clip?(px, py) ?? true else { continue }
-                blend(x: px, y: py, color, alpha: alpha)
-                drew = true
+        let rows = (max(Int((pcy - pry).rounded(.down)), 0), min(Int((pcy + pry).rounded(.up)), height - 1))
+        let columns = (max(Int((pcx - prx).rounded(.down)), 0), min(Int((pcx + prx).rounded(.up)), width - 1))
+        if rows.0 <= rows.1, columns.0 <= columns.1 {
+            for py in rows.0...rows.1 {
+                for px in columns.0...columns.1 {
+                    var inside = 0
+                    for sy in 0..<n {
+                        let dy = (Double(py) + (Double(sy) + 0.5) / Double(n) - pcy) / pry
+                        for sx in 0..<n {
+                            let dx = (Double(px) + (Double(sx) + 0.5) / Double(n) - pcx) / prx
+                            if dx * dx + dy * dy <= 1 { inside += 1 }
+                        }
+                    }
+                    guard inside > 0, clip?(px, py) ?? true else { continue }
+                    blend(x: px, y: py, color, alpha: alpha * Double(inside) / Double(n * n))
+                    drew = true
+                }
             }
         }
         // A shape smaller than a pixel still marks its pixel, so far stars and windows never vanish.
         if !drew {
-            let (px, py) = (Int((cx * scale).rounded(.down)), Int((cy * scale).rounded(.down)))
+            let (px, py) = (Int(pcx.rounded(.down)), Int(pcy.rounded(.down)))
             if clip?(px, py) ?? true { blend(x: px, y: py, color, alpha: alpha) }
         }
     }
 
-    /// A closed polygon in logical points, filled even-odd at pixel centers.
+    /// A closed polygon in logical points, filled even-odd, its edge pixels blended by coverage.
     mutating func polygon(_ points: [(x: Double, y: Double)], _ color: SceneRGB, alpha: Double = 1,
                           clip: ((Int, Int) -> Bool)? = nil) {
         guard points.count > 2 else { return }
-        let scaled = points.map { ($0.x * scale, $0.y * scale) }
+        let scaled = points.map { (pixelX($0.x), pixelY($0.y)) }
         let minY = max(Int(scaled.map(\.1).min()!.rounded(.down)), 0)
         let maxY = min(Int(scaled.map(\.1).max()!.rounded(.up)), height - 1)
         guard minY <= maxY else { return }
+        let n = Self.samples
+        var coverage = [Double](repeating: 0, count: width)
         for py in minY...maxY {
-            let sy = Double(py) + 0.5
-            var crossings: [Double] = []
-            for i in scaled.indices {
-                let (a, b) = (scaled[i], scaled[(i + 1) % scaled.count])
-                if (a.1 <= sy && b.1 > sy) || (b.1 <= sy && a.1 > sy) {
-                    crossings.append(a.0 + (sy - a.1) / (b.1 - a.1) * (b.0 - a.0))
+            for i in coverage.indices { coverage[i] = 0 }
+            var touched = (width, -1)
+            for sub in 0..<n {
+                let sy = Double(py) + (Double(sub) + 0.5) / Double(n)
+                var crossings: [Double] = []
+                for i in scaled.indices {
+                    let (a, b) = (scaled[i], scaled[(i + 1) % scaled.count])
+                    if (a.1 <= sy && b.1 > sy) || (b.1 <= sy && a.1 > sy) {
+                        crossings.append(a.0 + (sy - a.1) / (b.1 - a.1) * (b.0 - a.0))
+                    }
+                }
+                crossings.sort()
+                var k = 0
+                while k + 1 < crossings.count {
+                    let (start, end) = (max(crossings[k], 0), min(crossings[k + 1], Double(width)))
+                    if start < end {
+                        let (first, last) = (Int(start.rounded(.down)), min(Int(end.rounded(.up)) - 1, width - 1))
+                        for px in first...last {
+                            let overlap = min(end, Double(px + 1)) - max(start, Double(px))
+                            if overlap > 0 { coverage[px] += overlap / Double(n) }
+                        }
+                        touched = (min(touched.0, first), max(touched.1, last))
+                    }
+                    k += 2
                 }
             }
-            crossings.sort()
-            var k = 0
-            while k + 1 < crossings.count {
-                let start = max(Int((crossings[k] - 0.5).rounded(.up)), 0)
-                let end = min(Int((crossings[k + 1] - 0.5).rounded(.down)), width - 1)
-                if start <= end {
-                    for px in start...end where clip?(px, py) ?? true { blend(x: px, y: py, color, alpha: alpha) }
-                }
-                k += 2
+            guard touched.0 <= touched.1 else { continue }
+            for px in touched.0...touched.1 where coverage[px] > 0.001 && (clip?(px, py) ?? true) {
+                blend(x: px, y: py, color, alpha: alpha * min(coverage[px], 1))
             }
         }
     }

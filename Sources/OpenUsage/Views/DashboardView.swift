@@ -273,11 +273,13 @@ struct DashboardView: View {
 
     @ViewBuilder
     private func barredScreen(_ screen: PopoverScreen, includeChrome: Bool) -> some View {
+        // The scene's header sits above the page rather than over it, so it is not part of the scroll insets.
+        let sceneHeader = includeChrome && screen == .dashboard && container.scene.isEnabled ? SceneHeader<EmptyView>.height : 0
         scrollBody(for: screen)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
             } action: { _, height in
-                if includeChrome, height > 0 { measuredIdeal[screen, popover.dashboardTab] = height }
+                if includeChrome, height > 0 { measuredIdeal[screen, popover.dashboardTab] = height + sceneHeader }
             }
             .panelBars {
                 if includeChrome {

@@ -48,7 +48,7 @@ Screenshots of the usage screen (noon, sunset, night, blaze) go in the PR.
 - The font is the variable `PixelifySans[wght].ttf` from google/fonts (fetched with git), shipped as `Resources/Fonts/PixelifySans.ttf` with `OFL.txt`; its PostScript name is `PixelifySans-Regular`, and the header asks for the Medium weight through `Font.weight`. Pending 1 is resolved.
 - The clock honors Settings › Time Format (`TimeFormatSetting.current.shortTime`), like the rest of the app.
 - The fire for the scene comes from `WidgetDataStore.sceneFire(in:now:)`, which builds the board exactly as `StatusItemController.showStrip` does (same accounts and Burning Fast), so the scene and the menu bar always agree.
-- The header is 220 pt. Content under it is masked off only over the scene (`SceneHeaderMask`); the plain screens keep the opaque top bar and no mask, because a mask composites a page into a layer and the plain glass cards flash white in one (see the comment on `DashboardView.modeBody`).
+- The header is 220 pt. Over the scene the page sits below the header in a `VStack` instead of scrolling under a clear bar (2026-12-01: the earlier mask hid the page's `NSScrollView`, and 8 tests failed on the Mac); the panel height adds the header to the measured page. The plain screens keep the opaque top bar.
 - The seam "panel height counts the header once" is not a separate test: the height already comes from the scroll view's insets (`onScrollGeometryChange` adds `contentInsets.top`), which include the header. It is checked by eye in the PR screenshots instead.
 - `testTurningTheSceneOffRestoresThePlainUsageScreen` (moved here from block 4) checks the data store is the same instance after toggling.
 

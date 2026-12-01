@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The usage screen's top bar while the Baturité scene is on: the Priority / All Usage segments on top, then the
-/// time and the part of the day over the scene, like a weather widget.
+/// time and the part of the day on the open sky, like a weather widget, with the serra below.
 struct SceneHeader<Segments: View>: View {
     static var height: CGFloat { 220 }
 
@@ -11,19 +11,19 @@ struct SceneHeader<Segments: View>: View {
         TimelineView(.everyMinute) { context in
             VStack(alignment: .leading, spacing: 2) {
                 segments
-                Spacer(minLength: 0)
+                    .padding(.bottom, 8)
                 Text(TimeFormatSetting.current.shortTime(context.date))
                     .font(SceneFonts.font(size: 50, weight: .medium))
                     .monospacedDigit()
                 Text(SceneHeaderText(date: context.date, calendar: .current).caption)
                     .font(SceneFonts.font(size: 13, weight: .medium))
                     .opacity(0.92)
+                Spacer(minLength: 0)
             }
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.35), radius: 6, y: 1)
             .padding(.horizontal, PanelMetrics.margin)
             .padding(.top, PanelMetrics.margin)
-            .padding(.bottom, DashboardContentView.barGap + 6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: Self.height, alignment: .top)
         }

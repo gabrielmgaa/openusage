@@ -8,13 +8,13 @@ enum BaturiteAnimatedLayer {
     static func behind(for state: SceneState, time t: Double, canvas: inout PixelCanvas) {
         let night = BaturitePalette.nightness(hour: state.hour)
         let sky = BaturiteStaticLayer.skyColors(for: state)
-        let scale = canvas.scale
-        let aboveRidge: (Int, Int) -> Bool = { px, py in (Double(py) + 0.5) / scale < G.ridge((Double(px) + 0.5) / scale) }
+        let probe = canvas
+        let aboveRidge: (Int, Int) -> Bool = { px, py in let p = probe.point(px: px, py: py); return p.y < G.ridge(p.x) }
 
         if night > 0.2 {
             var random = SceneRandom(seed: 4)
             for i in 0..<40 {
-                let (x, y, speed) = (random.next() * G.width, random.next() * 70, 0.6 + random.next())
+                let (x, y, speed) = (random.next() * G.width, random.next() * (70 + G.skyLift) - G.skyLift, 0.6 + random.next())
                 if sin(t * speed + Double(i)) > -0.2 {
                     canvas.rect(x: x, y: y, width: 1.4, height: 1.4, SceneRGB(hex: 0xF5F0DC), alpha: night, clip: aboveRidge)
                 }
