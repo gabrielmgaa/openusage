@@ -90,9 +90,7 @@ final class BaturiteSceneRenderer {
 /// Whether the scene moves. It never moves with the popover closed, the scene off, Reduce Motion on or the Mac in
 /// Low Power Mode; it is still drawn, just held still.
 enum SceneAnimationPolicy {
-    static let framesPerSecond = 12.0
-    /// While held still the light still follows the clock, so the scene is redrawn this often.
-    static let stillRedrawInterval: TimeInterval = 60
+    static let frameInterval: TimeInterval = 1.0 / 12
 
     static func isAnimating(popoverShown: Bool, sceneEnabled: Bool, reduceMotion: Bool, lowPowerMode: Bool) -> Bool {
         popoverShown && sceneEnabled && !reduceMotion && !lowPowerMode

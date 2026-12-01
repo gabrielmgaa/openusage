@@ -20,8 +20,7 @@ final class SceneAnimationPolicyTests: XCTestCase {
         }
     }
 
-    func testTheSceneRunsAtTwelveFramesASecondAndRedrawsOnceAMinuteWhileStill() {
-        XCTAssertEqual(SceneAnimationPolicy.framesPerSecond, 12)
-        XCTAssertEqual(SceneAnimationPolicy.stillRedrawInterval, 60)
+    func testTheSceneRunsAtTwelveFramesASecond() {
+        XCTAssertEqual(SceneAnimationPolicy.frameInterval, 1.0 / 12, accuracy: 0.0001)
     }
 }

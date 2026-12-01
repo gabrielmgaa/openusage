@@ -34,9 +34,8 @@ private struct BaturiteSceneLayerView: NSViewRepresentable {
     }
 }
 
-/// Draws the scene into its layer: twelve frames a second from a display link while it moves, once a minute from a
-/// timer while it holds still on screen (so the light still follows the clock), and not at all while hidden. The
-/// display link beats with the screen, and the system lowers it for Low Power Mode and heat on its own.
+/// Draws the scene into its layer on a timer: twelve frames a second while it moves, once a minute while it
+/// holds still on screen (so the light still follows the clock), and not at all while hidden.
 @MainActor
 final class BaturiteSceneNSView: NSView {
     private let images = BaturiteSceneImages()
@@ -45,9 +44,8 @@ final class BaturiteSceneNSView: NSView {
     private var isShown = false
     private var reduceMotion = false
     private var lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
-    private var cadence = Cadence.hidden
-    private var frameClock: CADisplayLink?
-    private var stillClock: Timer?
+    private var timer: Timer?
+    private var timerInterval: TimeInterval?
     private var powerObserver: NSObjectProtocol?
     private let startedAt = Date()
     /// The scene's clock, frozen where it stopped while the scene holds still.
@@ -65,8 +63,6 @@ final class BaturiteSceneNSView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    private enum Cadence { case hidden, holdingStill, moving }
-
     private var isAnimating: Bool {
         SceneAnimationPolicy.isAnimating(popoverShown: isShown, sceneEnabled: true, reduceMotion: reduceMotion, lowPowerMode: lowPowerMode)
     }
@@ -80,8 +76,8 @@ final class BaturiteSceneNSView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window == nil {
-            cadence = .hidden
-            stopClocks()
+            timer?.invalidate()
+            (timer, timerInterval) = (nil, nil)
             if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
             powerObserver = nil
         } else {
@@ -106,43 +102,17 @@ final class BaturiteSceneNSView: NSView {
     }
 
     private func reschedule() {
-        let wanted: Cadence = window == nil || !isShown ? .hidden : isAnimating ? .moving : .holdingStill
-        guard wanted != cadence else { return }
-        cadence = wanted
-        stopClocks()
-        switch wanted {
-        case .hidden: break
-        case .holdingStill: startStillClock()
-        case .moving: startFrameClock()
-        }
-    }
-
-    private func stopClocks() {
-        frameClock?.invalidate()
-        frameClock = nil
-        stillClock?.invalidate()
-        stillClock = nil
-    }
-
-    private func startFrameClock() {
-        let clock = displayLink(target: self, selector: #selector(drawFrameOnDisplayLink))
-        let framesPerSecond = Float(SceneAnimationPolicy.framesPerSecond)
-        clock.preferredFrameRateRange = CAFrameRateRange(minimum: 8, maximum: framesPerSecond, preferred: framesPerSecond)
-        clock.add(to: .main, forMode: .common)
-        frameClock = clock
-    }
-
-    private func startStillClock() {
-        let clock = Timer(timeInterval: SceneAnimationPolicy.stillRedrawInterval, repeats: true) { [weak self] _ in
+        let wanted: TimeInterval? = window == nil || !isShown ? nil : isAnimating ? SceneAnimationPolicy.frameInterval : 60
+        guard wanted != timerInterval else { return }
+        timer?.invalidate()
+        timerInterval = wanted
+        guard let wanted else { timer = nil; return }
+        let timer = Timer(timeInterval: wanted, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.draw() }
         }
-        clock.tolerance = SceneAnimationPolicy.stillRedrawInterval * 0.2
-        RunLoop.main.add(clock, forMode: .common)
-        stillClock = clock
-    }
-
-    @objc private func drawFrameOnDisplayLink(_ clock: CADisplayLink) {
-        draw()
+        timer.tolerance = wanted * 0.2
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
     private func draw() {
