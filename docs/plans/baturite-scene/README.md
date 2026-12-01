@@ -67,12 +67,13 @@ Order: 1 → 2 → 4 → 3 → 5 (stop) → 6 → 7 → 8 → `/plan-close` → 
 7. (2026-11-30) **Fire** from the Priority board's **top limit**: flame at 80% used, blaze at 95%, out at 100% (burnt slope and smoke). Empty board, no fire.
 8. (2026-11-30) **Dates**: São João 20–30 June; Christmas 20 Dec–6 Jan; Friday night from Friday 18:00 to Saturday 02:00.
 9. (2026-11-30) **Flame on the menu bar icon** from 80%.
-10. (2026-11-30) **Pixelify Sans** (OFL) bundled, used only by the header clock and phase line.
+10. (2026-11-30, reversed 2026-12-01) ~~Pixelify Sans for the header~~. The owner does not want the font changed: the clock and the caption use the system font, light and tightly tracked at display size; the font file is gone.
 11. (2026-11-30) Header text in **Portuguese** ("Pôr do sol · Baturité"); everything in the repository — plan, code, commits, docs, PR — in **English**, PRs following the AGENTS.md structure.
 12. (2026-11-30) Install by **building on the owner's Mac**, and the fork **replaces the official app** (same name and bundle id).
 13. (2026-11-30) One branch, `feat/baturite-scene`, **one commit per block**, one PR at the end.
 14. (2026-11-30) Energy budget: **closed popover, zero extra**; **open, at most +3 CPU points** (average) over the same build with the scene off. Over budget: **stop and ask**.
 15. (2026-11-30) **Low Power Mode freezes the scene** (still drawn, not animated).
+16. (2026-12-01) The scene was redone crisper after the first look on the Mac (see block 2, Rework), following the emil-design-eng and apple-design skills: system type with size-specific tracking, a shadow on the type only, a soft scroll edge under the header on macOS 26 instead of a hard cut, no new animation on the panel (it opens many times a day).
 
 ## Assumed without asking
 

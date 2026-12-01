@@ -61,8 +61,11 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
         if #available(macOS 26, *) {
             barred
                 .safeAreaBar(edge: .bottom, spacing: 0) { bottom }
-                .scrollEdgeEffectStyle(.soft, for: .bottom)
-                .scrollEdgeEffectHidden(true, for: underBottom > 0 ? .top : .vertical)
+                .scrollEdgeEffectStyle(.soft, for: overScene ? .vertical : .bottom)
+                // Over the scene the cards scroll out under the header, so its edge softens them instead of a hard
+                // cut; the plain panel's opaque top bar needs none.
+                .scrollEdgeEffectHidden(!overScene, for: .top)
+                .scrollEdgeEffectHidden(underBottom <= 0, for: .bottom)
         } else {
             barred.safeAreaInset(edge: .bottom, spacing: 0) {
                 bottom.background {

@@ -29,8 +29,7 @@ let package = Package(
             ],
             path: "Sources/OpenUsage",
             resources: [
-                .copy("Resources/ProviderIcons"),
-                .copy("Resources/Fonts")
+                .copy("Resources/ProviderIcons")
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
