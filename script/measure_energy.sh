@@ -14,6 +14,8 @@ set -euo pipefail
 # Env:   PHASE_SECONDS   seconds per phase (default 60)
 #        SETTLE_SECONDS  seconds to open or close the panel before sampling starts (default 8)
 #        SHOTS_DIR       with --auto or --closed, a folder for one screenshot of the panel per phase, taken before sampling
+#        SCENARIO        with --auto or --closed, the scene the probe build holds fixed: heavy (a night with the fire at
+#                        full blaze, the default) or calm-day (afternoon, no fire)
 
 PHASE_SECONDS="${PHASE_SECONDS:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-8}"
@@ -28,6 +30,8 @@ DEV_DEFAULTS_DOMAIN="com.robinebers.openusage.dev"
 OPEN_PANEL_NOTIFICATION="com.openusage.energyprobe.panel.open"
 CLOSE_PANEL_NOTIFICATION="com.openusage.energyprobe.panel.close"
 SCENE_KEY="baturiteScene"
+PROBE_SCENARIO_KEY="energyProbe.scene"
+SCENARIO="${SCENARIO:-heavy}"
 REDUCE_ANIMATIONS_KEY="reduceAnimations"
 
 case "$MODE" in
@@ -132,6 +136,7 @@ EOF
 
 saved_scene=""
 saved_reduce_animations=""
+saved_scenario=""
 keep_awake_pid=""
 
 # The scene's two real settings in the dev build's defaults, restored when the run ends.
@@ -150,13 +155,23 @@ finish_unattended_run() {
     notifyutil -p "$CLOSE_PANEL_NOTIFICATION" || true
     restore_dev_setting "$SCENE_KEY" "$saved_scene"
     restore_dev_setting "$REDUCE_ANIMATIONS_KEY" "$saved_reduce_animations"
+    if [[ -z "$saved_scenario" ]]; then
+        defaults delete "$DEV_DEFAULTS_DOMAIN" "$PROBE_SCENARIO_KEY" 2>/dev/null || true
+    else
+        defaults write "$DEV_DEFAULTS_DOMAIN" "$PROBE_SCENARIO_KEY" -string "$saved_scenario"
+    fi
     [[ -n "$keep_awake_pid" ]] && kill "$keep_awake_pid" 2>/dev/null || true
 }
 
 prepare_unattended_run() {
     saved_scene="$(remember_dev_setting "$SCENE_KEY")"
     saved_reduce_animations="$(remember_dev_setting "$REDUCE_ANIMATIONS_KEY")"
+    saved_scenario="$(remember_dev_setting "$PROBE_SCENARIO_KEY")"
     trap finish_unattended_run EXIT
+    case "$SCENARIO" in
+        heavy | calm-day) defaults write "$DEV_DEFAULTS_DOMAIN" "$PROBE_SCENARIO_KEY" -string "$SCENARIO" ;;
+        *) echo "SCENARIO is '$SCENARIO', expected heavy or calm-day" >&2; exit 2 ;;
+    esac
     # A display that sleeps mid-run would silently corrupt every number after it.
     caffeinate -d -i -w "$$" &
     keep_awake_pid="$!"

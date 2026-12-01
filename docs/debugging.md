@@ -81,8 +81,9 @@ first.
   `--closed` runs panel closed with the scene off and on. Each phase also prints a line starting with
   `ENERGY_PHASE`, for scripts to read. The hooks are compiled in only by `ENERGY_PROBE=1` (never in the
   shipped app). They pin the scene to a heavy frame (a rainy-season night with the fire at full blaze) so runs
-  can be compared, open and close the panel on request, and hold Keychain popups, because an ad-hoc dev build
-  would otherwise ask for the login password after every rebuild.
+  can be compared (`SCENARIO=calm-day` picks an afternoon with no fire instead), open and close the panel on
+  request, and hold Keychain popups, because an ad-hoc dev build would otherwise ask for the login password
+  after every rebuild.
 - **While it runs.** The script flips the scene's two settings in the dev app and puts them back when it ends.
   Leave the Mac alone: a click outside the panel closes it, and a sleeping display ruins the numbers. Set
   `SHOTS_DIR` to save a screenshot of the panel per phase, to check each phase took effect.

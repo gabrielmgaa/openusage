@@ -9,20 +9,28 @@ import notify
 /// versions in the `#else` branch.
 enum EnergyProbe {
     #if ENERGY_PROBE
-    /// A Wednesday night in the rainy season with the fire at full blaze (stars, fireflies, headlights, five
-    /// clouds, mist, the fire): a heavy frame, held fixed so the workload cannot drift while a loop of runs crosses
-    /// dusk or the usage behind the fire changes.
-    static func sceneNow() -> Date { pinnedNight }
+    /// The scene the probe holds fixed so the workload cannot drift while a loop of runs crosses dusk or the usage
+    /// behind the fire changes. `heavy`, the default, is a Wednesday night in the rainy season with the fire at full
+    /// blaze (stars, fireflies, headlights, five clouds, mist, the fire); `calm-day` is the same Wednesday at two in
+    /// the afternoon with no fire. The script picks one through the `energyProbe.scene` default.
+    static func sceneNow() -> Date { isCalmDay ? pinnedDay : pinnedNight }
 
-    static func sceneFire(_ liveFire: SceneFire) -> SceneFire { .blaze(intensity: 1) }
+    static func sceneFire(_ liveFire: SceneFire) -> SceneFire { isCalmDay ? .calm : .blaze(intensity: 1) }
 
-    private static let pinnedNight: Date = {
-        let night = DateComponents(calendar: .current, year: 2027, month: 3, day: 10, hour: 21)
-        guard let date = night.date else {
-            fatalError("energy probe could not build its pinned night from \(night)")
+    private static var isCalmDay: Bool { UserDefaults.standard.string(forKey: sceneDefaultsKey) == "calm-day" }
+
+    private static let sceneDefaultsKey = "energyProbe.scene"
+
+    private static let pinnedNight = wednesday(hour: 21)
+    private static let pinnedDay = wednesday(hour: 14)
+
+    private static func wednesday(hour: Int) -> Date {
+        let moment = DateComponents(calendar: .current, year: 2027, month: 3, day: 10, hour: hour)
+        guard let date = moment.date else {
+            fatalError("energy probe could not build its pinned moment from \(moment)")
         }
         return date
-    }()
+    }
 
     /// The dev build is signed ad hoc, so every rebuild is a new app to the Keychain and the first read of "Claude
     /// Safe Storage" asks for the login password, a prompt nobody is there to answer. Holding the popups makes
