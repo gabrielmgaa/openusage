@@ -25,6 +25,20 @@ enum BaturiteGeometry {
         146 + sin(x / 40) * 6
     }
 
+    /// How deep a point sits in one of the gullies that run down the serra, 0 on a spur to 1 in a gully's bed.
+    static func gullyDepth(x: Double, y: Double) -> Double {
+        let below = max(0, y - ridge(x))
+        var depth = 0.0
+        for (index, start) in [58.0, 142.0, 214.0, 292.0, 350.0].enumerated() {
+            let bed = start + sin(y / 11 + Double(index)) * 5 + below * (index % 2 == 0 ? 0.3 : -0.25)
+            depth = max(depth, 1 - min(abs(x - bed) / 9, 1))
+        }
+        return depth * min(below / 12, 1)
+    }
+
+    /// Granite outcrops showing through the forest.
+    static let outcrops: [(x: Double, y: Double, size: Double)] = [(96, 104, 4), (186, 112, 3.5), (268, 96, 5), (312, 132, 3.5), (20, 128, 3)]
+
     struct Crown { let x, y, size, tone, highlight: Double }
     struct House { let x, y, width: Double; let wall: Int; let lit: Double }
     struct Roof { let x, y, width, height: Double; let tone: Int; let lit: Double; let isStreet: Bool }

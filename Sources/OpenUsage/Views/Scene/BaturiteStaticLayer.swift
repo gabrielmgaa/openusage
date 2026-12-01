@@ -75,33 +75,56 @@ enum BaturiteStaticLayer {
         if !isSun { canvas.circle(x: x + 5, y: y - 3, radius: 11, top) }
     }
 
+    /// The serra with form: a hazier range behind, gullies running down it in shadow, each crown shaded on the
+    /// side away from the sun and lit on the side toward it, granite showing through, and the rock face with the
+    /// waterfall.
     private static func serra(_ state: SceneState, _ canvas: inout PixelCanvas) {
         let horizon = skyColors(for: state).horizon
-        let far = BaturitePalette.lit(.farRange, by: state.light, fire: state.fire).mixed(with: horizon, by: 0.35)
-        canvas.polygon(profile(G.farRidge, bottom: 200), far)
+        let far = BaturitePalette.lit(.farRange, by: state.light, fire: state.fire)
+        canvas.polygon(profile({ G.farRidge($0) - 7 + sin($0 / 37) * 3 }, bottom: 200), far.mixed(with: horizon, by: 0.6))
+        canvas.polygon(profile(G.farRidge, bottom: 200), far.mixed(with: horizon, by: 0.35))
         canvas.polygon(profile(G.ridge, bottom: 200), lit(.forestDeep, state))
         let burnt = G.Burn.radius(for: state.fire)
         let sunny = state.light.tint.red > 0.7
         let green: [BaturitePalette.Base] = [.forestDeep, .forest, .forestLight, .forestSun]
         let dry: [BaturitePalette.Base] = [.dryDeep, .dry, .dryLight, .dryPale]
+        let shadowTint = SceneRGB(hex: 0x0E2414)
         for crown in G.crowns {
             let lower = crown.y > G.dryLine(crown.x)
             let isBurnt = G.Burn.contains(x: crown.x, y: crown.y, radius: burnt)
+            let gully = G.gullyDepth(x: crown.x, y: crown.y)
+            let palette = state.season == .dry && lower ? dry : green
+            // Crowns in a gully sit lower in tone; the ones on a spur catch more light.
+            let tone = max(0, min(0.999, crown.tone - gully * 0.55))
             let base: BaturitePalette.Base = if isBurnt {
                 crown.tone < 0.6 ? .charred : .burnt
-            } else if state.season == .dry && lower {
-                dry[Int(crown.tone * 4)]
+            } else if palette == dry {
+                dry[Int(tone * 4)]
             } else {
-                green[min(3, Int(crown.tone * 3.3))]
+                green[min(3, Int(tone * 3.3))]
             }
-            canvas.circle(x: crown.x, y: crown.y, radius: crown.size, lit(base, state))
-            if !isBurnt && crown.highlight > 0.6 && sunny {
-                let light: BaturitePalette.Base = state.season == .dry && lower ? .dryPale : .forestSun
-                canvas.circle(x: crown.x - crown.size * 0.3, y: crown.y - crown.size * 0.35, radius: crown.size * 0.45, lit(light, state, boost: 1.08))
+            let body = lit(base, state)
+            if !isBurnt {
+                canvas.circle(x: crown.x - crown.size * 0.25, y: crown.y + crown.size * 0.3, radius: crown.size,
+                              body.mixed(with: shadowTint, by: 0.35 + gully * 0.2))
+            }
+            canvas.circle(x: crown.x, y: crown.y, radius: crown.size * 0.92, body)
+            if !isBurnt && crown.highlight > 0.45 && sunny && gully < 0.5 {
+                let light: BaturitePalette.Base = palette == dry ? .dryPale : .forestSun
+                canvas.circle(x: crown.x + crown.size * 0.3, y: crown.y - crown.size * 0.35, radius: crown.size * 0.42,
+                              lit(light, state, boost: 1.06))
             }
         }
-        canvas.polygon([(330, 120), (346, 116), (352, 152), (326, 156)], lit(.rock, state))
-        canvas.rect(x: 333, y: 124, width: 9, height: 28, lit(.rockLight, state))
+        for rock in G.outcrops where !G.Burn.contains(x: rock.x, y: rock.y, radius: burnt) {
+            canvas.polygon([(rock.x - rock.size, rock.y + rock.size * 0.5), (rock.x - rock.size * 0.4, rock.y - rock.size * 0.6),
+                            (rock.x + rock.size * 0.5, rock.y - rock.size * 0.4), (rock.x + rock.size, rock.y + rock.size * 0.5)],
+                           lit(.rock, state))
+            canvas.polygon([(rock.x - rock.size * 0.4, rock.y - rock.size * 0.6), (rock.x + rock.size * 0.5, rock.y - rock.size * 0.4),
+                            (rock.x + rock.size * 0.2, rock.y)], lit(.rockLight, state))
+        }
+        canvas.polygon([(328, 118), (348, 113), (354, 154), (324, 158)], lit(.rock, state))
+        canvas.polygon([(328, 118), (338, 116), (334, 156), (324, 158)], lit(.rock, state, boost: 0.8))
+        canvas.polygon([(342, 116), (348, 113), (352, 140)], lit(.rockLight, state))
     }
 
     private static func slopeHouses(_ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {

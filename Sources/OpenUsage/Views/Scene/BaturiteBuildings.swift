@@ -14,23 +14,91 @@ enum BaturiteBuildings {
         if night { canvas.rect(x: x - 1, y: y - 5, width: 2, height: 3, BaturitePalette.lamp) }
     }
 
+    /// The Jesuit Mosteiro on the slope, drawn on the pixel grid: a long three-storey block of ochre stone under a
+    /// red tile roof, rows of blue-shuttered windows between white cornices, a white central pavilion with a
+    /// pediment and an arched door, the yellow chapel front at its west end, and imperial palms before it.
     static func mosteiro(on canvas: inout PixelCanvas, state: SceneState, night: Bool) {
         let m = G.Mosteiro.self
-        canvas.rect(x: m.x - 6, y: m.y + 4, width: 14, height: m.height - 4, lit(.churchYellow, state, boost: 0.92))
-        canvas.rect(x: m.x, y: m.y, width: m.width, height: m.height, lit(.stone, state))
-        canvas.rect(x: m.x, y: m.y - 3, width: m.width, height: 3, lit(.monasteryRoof, state))
-        for row in 0..<3 {
-            for column in 0..<13 {
-                let glows = night && ((row * 13 + column) * 7919) % 10 < 4
-                canvas.rect(x: m.x + 3 + Double(column) * 7, y: m.y + 3 + Double(row) * 7, width: 3, height: 4,
-                            glows ? BaturitePalette.lamp : lit(.windowBlue, state))
-            }
+        let px = 1 / canvas.scale
+        let o = canvas.snapped(x: m.x, y: m.y)
+        let columns = Int((m.width / px).rounded()), rows = 12
+        func cell(_ c: Double, _ r: Double, _ w: Double = 1, _ h: Double = 1, _ color: SceneRGB) {
+            canvas.rect(x: o.x + c * px, y: o.y + r * px, width: w * px, height: h * px, color)
         }
+        let stone = lit(.stone, state, boost: 1.06), stoneShade = lit(.stone, state, boost: 0.84)
+        let white = lit(.churchWhite, state), frame = lit(.windowBlue, state)
+        let glass = night ? BaturitePalette.lamp : lit(.glass, state)
+        let width = Double(columns)
+        // Ground shadow, then walls with the east end in shade.
+        cell(-1, Double(rows), width + 2, 1, lit(.forestDeep, state, boost: 0.8))
+        cell(0, 3, width, Double(rows - 3), stone)
+        cell(width - 4, 3, 4, Double(rows - 3), stoneShade)
+        // Roof: lit ridge, tiles, dark eave.
+        cell(-1, 0, width + 2, 1, lit(.roofLight, state, boost: 0.92))
+        cell(-1, 1, width + 2, 1, lit(.monasteryRoof, state))
+        cell(-1, 2, width + 2, 1, lit(.roofDeep, state, boost: 0.7))
+        // Cornices between the storeys.
+        for r in [3.0, 6.0, 9.0] { cell(0, r, width, 1, white.mixed(with: stone, by: 0.25)) }
+        // Windows: a dark pane in a blue frame on each storey, every third pixel.
+        let center = (width / 2).rounded(.down)
+        var c = 2.0
+        while c < width - 2 {
+            if abs(c - center) > 3 {
+                for r in [4.0, 7.0, 10.0] {
+                    let index = Int(c) * 3 + Int(r)
+                    let lightOn = night && (index * 7919) % 10 < 4
+                    cell(c, r, 1, 2, lightOn ? BaturitePalette.lamp : frame)
+                    if !lightOn { cell(c, r + 1, 1, 1, lit(.glass, state, boost: 1.3)) }
+                }
+            }
+            c += 3
+        }
+        // The central pavilion: white, a step taller, a pediment with a round window, and the arched door.
+        cell(center - 3, 1, 7, Double(rows - 1), white)
+        cell(center + 2, 1, 1, Double(rows - 1), white.mixed(with: stoneShade, by: 0.4))
+        for k in 0..<3 { cell(center - 2 + Double(k), -1 - Double(k), 5 - 2 * Double(k), 1, white) }
+        cell(center, -1, 1, 1, frame)
+        cell(center - 1, 4, 1, 2, frame); cell(center + 1, 4, 1, 2, frame)
+        cell(center - 1, 7, 1, 2, frame); cell(center + 1, 7, 1, 2, frame)
+        cell(center - 1, 9, 3, 3, lit(.churchYellow, state))
+        cell(center, 10, 1, 2, glass)
+        // The chapel front at the west end: yellow, a stepped gable, a bell opening and a cross.
+        let chapel = lit(.churchYellow, state, boost: 0.95)
+        cell(-5, 2, 5, Double(rows - 2), chapel)
+        cell(-1, 2, 1, Double(rows - 2), lit(.churchYellowShade, state))
+        cell(-4, 1, 3, 1, chapel); cell(-3, 0, 1, 1, chapel)
+        cell(-3, -2, 1, 2, white)
+        cell(-3, 3, 1, 1, lit(.glass, state))
+        cell(-4, 7, 3, 1, white)
+        cell(-3, 8, 1, 3, glass)
+        palms(on: &canvas, state: state)
+    }
+
+    /// The imperial palms before the Mosteiro: a tall pale trunk with a green crownshaft and drooping fronds.
+    private static func palms(on canvas: inout PixelCanvas, state: SceneState) {
+        let px = 1 / canvas.scale
+        // Fronds a touch yellower than the forest behind, with a dark line under each, so the crowns read
+        // against the trees instead of melting into them.
+        let frond = lit(.palm, state).mixed(with: SceneRGB(hex: 0xC8C860), by: 0.25)
+        let frondLight = lit(.palm, state, boost: 1.35).mixed(with: SceneRGB(hex: 0xE8E080), by: 0.3)
+        let under = lit(.palm, state, boost: 0.45), shaft = lit(.forestLight, state)
         for palm in G.palms {
-            canvas.rect(x: palm.x, y: palm.crown, width: 1.6, height: palm.height + 18, lit(.trunk, state))
-            for leaf in 0..<7 {
-                let angle = Double.pi + Double(leaf) / 6 * Double.pi
-                canvas.ellipse(x: palm.x + cos(angle) * 6, y: palm.crown + sin(angle) * 3 + 1, radiusX: 5, radiusY: 1.8, lit(.palm, state))
+            let top = canvas.snapped(x: palm.x, y: palm.crown)
+            canvas.rect(x: top.x, y: top.y + 2 * px, width: px, height: palm.height + 18, lit(.trunk, state, boost: 1.1))
+            canvas.rect(x: top.x, y: top.y, width: px, height: 3 * px, shaft)
+            // Six fronds arching out and down from the crown, the upper ones lit.
+            for (index, angle) in [-2.6, -2.15, -1.75, -1.4, -1.0, -0.55].enumerated() {
+                let length = 9.0
+                for step in 1...5 {
+                    let k = Double(step) / 5
+                    let x = top.x + cos(angle) * length * k
+                    let y = top.y + sin(angle) * length * k * 0.7 + k * k * 6
+                    let color = index == 2 || index == 3 ? frondLight : frond
+                    canvas.rect(x: x, y: y + px, width: px, height: px, under, alpha: 0.4)
+                    canvas.rect(x: x, y: y, width: px, height: px, color)
+                    // Leaflets thicken the inner half of each frond.
+                    if step <= 3 { canvas.rect(x: x, y: y - px, width: px, height: px, color, alpha: 0.85) }
+                }
             }
         }
     }
