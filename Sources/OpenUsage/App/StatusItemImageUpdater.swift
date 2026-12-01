@@ -73,6 +73,7 @@ final class StatusItemImageUpdater {
         // The scene's flame, from the same pinned limits the strip shows. The setting is plain UserDefaults,
         // which this loop doesn't observe, so turning the scene off clears the flame at the next data write.
         let sceneEnabled = UserDefaults.standard.object(forKey: SceneSetting.key) as? Bool ?? SceneSetting.fallback
+        content.pixelMarks = sceneEnabled
         content.flame = SceneFire.make(pinned: container.layout.pinnedGroups, data: { container.dataStore.data(for: $0) })
             .showsMenuBarFlame(sceneEnabled: sceneEnabled, concealing: false)
         return MenuBarStripRenderer.image(for: content, style: container.layout.menuBarStyle)
