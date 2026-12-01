@@ -87,12 +87,18 @@ final class BaturiteSceneRenderer {
     }
 }
 
-/// Whether the scene moves. It never moves with the popover closed, the scene off, Reduce Motion on or the Mac in
-/// Low Power Mode; it is still drawn, just held still.
+/// Whether the scene moves. It never moves with the popover closed or covered, the scene off, Reduce Motion on, the
+/// Mac in Low Power Mode or critically hot; it is still drawn, just held still. Seriously hot, it moves at half speed.
 enum SceneAnimationPolicy {
     static let frameInterval: TimeInterval = 1.0 / 12
+    static let seriouslyHotFrameInterval: TimeInterval = 1.0 / 6
 
-    static func isAnimating(popoverShown: Bool, sceneEnabled: Bool, reduceMotion: Bool, lowPowerMode: Bool) -> Bool {
-        popoverShown && sceneEnabled && !reduceMotion && !lowPowerMode
+    static func isAnimating(popoverShown: Bool, sceneEnabled: Bool, reduceMotion: Bool, lowPowerMode: Bool,
+                            thermalState: ProcessInfo.ThermalState = .nominal, windowIsVisible: Bool = true) -> Bool {
+        popoverShown && sceneEnabled && !reduceMotion && !lowPowerMode && thermalState != .critical && windowIsVisible
+    }
+
+    static func frameInterval(thermalState: ProcessInfo.ThermalState) -> TimeInterval {
+        thermalState == .serious ? seriouslyHotFrameInterval : frameInterval
     }
 }
