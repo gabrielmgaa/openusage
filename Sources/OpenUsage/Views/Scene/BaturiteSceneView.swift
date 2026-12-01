@@ -46,9 +46,7 @@ final class BaturiteSceneNSView: NSView {
     private var lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
     private var timer: Timer?
     private var timerInterval: TimeInterval?
-    private var thermalState = ProcessInfo.processInfo.thermalState
-    private var windowIsVisible = true
-    private var observers: [NSObjectProtocol] = []
+    private var powerObserver: NSObjectProtocol?
     private let startedAt = Date()
     /// The scene's clock, frozen where it stopped while the scene holds still.
     private var frozenTime: Double = 0
@@ -64,10 +62,7 @@ final class BaturiteSceneNSView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     private var isAnimating: Bool {
-        SceneAnimationPolicy.isAnimating(
-            popoverShown: isShown, sceneEnabled: true, reduceMotion: reduceMotion, lowPowerMode: lowPowerMode,
-            thermalState: thermalState, windowIsVisible: windowIsVisible
-        )
+        SceneAnimationPolicy.isAnimating(popoverShown: isShown, sceneEnabled: true, reduceMotion: reduceMotion, lowPowerMode: lowPowerMode)
     }
 
     func configure(fire: SceneFire, season: SceneSeasonSetting, isShown: Bool, reduceMotion: Bool) {
@@ -78,34 +73,24 @@ final class BaturiteSceneNSView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        observers.forEach(NotificationCenter.default.removeObserver)
-        observers = []
         if window == nil {
             timer?.invalidate()
             (timer, timerInterval) = (nil, nil)
-            return
-        }
-        windowIsVisible = window?.occlusionState.contains(.visible) ?? true
-        observers = [
-            observe(.NSProcessInfoPowerStateDidChange) { $0.lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled },
-            observe(ProcessInfo.thermalStateDidChangeNotification) { $0.thermalState = ProcessInfo.processInfo.thermalState },
-            observe(NSWindow.didChangeOcclusionStateNotification, object: window) {
-                $0.windowIsVisible = $0.window?.occlusionState.contains(.visible) ?? true
+            if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
+            powerObserver = nil
+        } else {
+            powerObserver = NotificationCenter.default.addObserver(
+                forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+                    self.reschedule()
+                    self.draw()
+                }
             }
-        ]
-        reschedule()
-        draw()
-    }
-
-    private func observe(_ name: Notification.Name, object: Any? = nil,
-                         _ update: @escaping @MainActor (BaturiteSceneNSView) -> Void) -> NSObjectProtocol {
-        NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                update(self)
-                self.reschedule()
-                self.draw()
-            }
+            reschedule()
+            draw()
         }
     }
 
@@ -116,7 +101,7 @@ final class BaturiteSceneNSView: NSView {
     }
 
     private func reschedule() {
-        let wanted: TimeInterval? = window == nil || !isShown ? nil : isAnimating ? SceneAnimationPolicy.frameInterval(thermalState: thermalState) : 60
+        let wanted: TimeInterval? = window == nil || !isShown ? nil : isAnimating ? SceneAnimationPolicy.frameInterval : 60
         guard wanted != timerInterval else { return }
         timer?.invalidate()
         timerInterval = wanted

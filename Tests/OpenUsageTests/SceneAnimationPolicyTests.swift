@@ -23,25 +23,4 @@ final class SceneAnimationPolicyTests: XCTestCase {
     func testTheSceneRunsAtTwelveFramesASecond() {
         XCTAssertEqual(SceneAnimationPolicy.frameInterval, 1.0 / 12, accuracy: 0.0001)
     }
-
-    func testTheSceneHoldsStillWhenCriticallyHotOrCovered() {
-        func isAnimating(_ thermalState: ProcessInfo.ThermalState, visible: Bool) -> Bool {
-            SceneAnimationPolicy.isAnimating(
-                popoverShown: true, sceneEnabled: true, reduceMotion: false, lowPowerMode: false,
-                thermalState: thermalState, windowIsVisible: visible
-            )
-        }
-
-        XCTAssertTrue(isAnimating(.nominal, visible: true))
-        XCTAssertTrue(isAnimating(.fair, visible: true))
-        XCTAssertTrue(isAnimating(.serious, visible: true), "a seriously hot Mac slows the scene, it does not stop it")
-        XCTAssertFalse(isAnimating(.critical, visible: true))
-        XCTAssertFalse(isAnimating(.nominal, visible: false), "a covered panel kept moving")
-    }
-
-    func testTheSceneSlowsToHalfSpeedWhenSeriouslyHot() {
-        XCTAssertEqual(SceneAnimationPolicy.frameInterval(thermalState: .nominal), 1.0 / 12, accuracy: 0.0001)
-        XCTAssertEqual(SceneAnimationPolicy.frameInterval(thermalState: .fair), 1.0 / 12, accuracy: 0.0001)
-        XCTAssertEqual(SceneAnimationPolicy.frameInterval(thermalState: .serious), 1.0 / 6, accuracy: 0.0001)
-    }
 }
