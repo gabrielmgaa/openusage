@@ -47,7 +47,6 @@ The fork first sat on `main` (0.8.0-beta), which removed the Cost / Total Spend 
 - Settings are `@AppStorage` keys (`SceneSetting`), as 0.7.16's display settings are; the section is Settings › Scene, after Appearance.
 - The scene is the dashboard page's background through a third `PopoverSurfaceTreatment`, `.scene` (dark glass cards); the time and caption open the dashboard's scroll (`SceneHeader`), in the system font.
 - The menu bar flame is drawn after the strip in both styles (`MenuBarStripRenderer.withFlame`).
-- Menu bar logos: each provider's own mark on a one-point grid (16×16 in the 16 pt box) while the scene is on (`PixelMark`); hand-drawn pixel logos were rejected as unlike the originals, and 9 or 12 px grids turned thin-stroke logos (Claude, Codex, Grok, Ollama) into blobs.
 - The footer's refresh line gains a ↻ mark and press feedback, at the owner's request (it was already clickable and ⌘R).
 
 ## Blocks

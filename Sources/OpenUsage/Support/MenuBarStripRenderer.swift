@@ -232,11 +232,7 @@ private struct MenuBarTextStrip: View {
 
     @ViewBuilder
     private func glyph(_ icon: IconSource) -> some View {
-        if content.pixelMarks, let mark = ProviderMarks.mark(for: icon.providerID),
-           let cells = PixelMark.cells(for: icon.providerID, mark: mark, side: Int(Self.glyphSide), inset: 0.04) {
-            // The scene's pixel art in the strip: the provider's own mark on a one-point grid, same box.
-            PixelMarkView(cells: cells, side: Int(Self.glyphSide))
-        } else if let mark = ProviderMarks.mark(for: icon.providerID) {
+        if let mark = ProviderMarks.mark(for: icon.providerID) {
             ProviderIconShape(mark: mark, inset: 0.04)
                 .fill(Color.black)
                 .frame(width: Self.glyphSide, height: Self.glyphSide)

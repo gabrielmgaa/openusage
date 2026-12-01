@@ -27,12 +27,6 @@ Settings → Privacy → **Hide From Screen Share** (off by default). While your
 
 Detection rides the system's own "an app is capturing the screen" signal — the same one that lights the capture indicator in the menu bar — checked the instant it changes and re-checked every few seconds while the setting is on.
 
-## Pixel logos
-
-While the [Baturité scene](dashboard.md#baturité-scene) is on, the provider logos in the strip are drawn as pixels,
-one per point, from each provider's own logo, so they match the scene and stay recognizable. With the scene off
-they go back to the smooth logos.
-
 ## The scene's flame
 
 While the [Baturité scene](dashboard.md#baturité-scene) is on and your most-used pinned limit is at 80% used or

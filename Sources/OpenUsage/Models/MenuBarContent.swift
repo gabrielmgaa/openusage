@@ -31,8 +31,6 @@ struct MenuBarContent: Equatable {
     let bars: [Metric]
     /// The Baturité scene's slope is burning: a small pixel flame follows the strip, after the numbers.
     var flame = false
-    /// The Baturité scene is on: provider marks are drawn as pixels, the scene's style, in the same box.
-    var pixelMarks = false
 
     /// Nothing is pinned, every pinned provider is disabled, or no pinned metric has data yet — the
     /// menu bar falls back to the app icon.
