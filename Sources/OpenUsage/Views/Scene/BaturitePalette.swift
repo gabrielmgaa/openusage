@@ -7,7 +7,7 @@ enum BaturitePalette {
         case farRange, forestDeep, forest, forestLight, forestSun
         case dryDeep, dry, dryLight, dryPale
         case rock, rockLight, water
-        case roofDeep, roof, roofLight, wall, wallPink, wallYellow, street, plaza
+        case roofDeep, roof, roofLight, wall, wallPink, wallYellow, wallBlue, street, plaza
         case churchYellow, churchYellowShade, churchWhite, glass
         case stone, windowBlue, monasteryRoof, palm, trunk
         case coral, coralShade, locomotive, locomotiveRed
@@ -33,6 +33,7 @@ enum BaturitePalette {
             case .wall: SceneRGB(hex: 0xEFE6D6)
             case .wallPink: SceneRGB(hex: 0xE9A7A0)
             case .wallYellow: SceneRGB(hex: 0xEFCF6A)
+            case .wallBlue: SceneRGB(hex: 0xA9C8D8)
             case .street: SceneRGB(hex: 0xB9AD9C)
             case .plaza: SceneRGB(hex: 0xD8D0BF)
             case .churchYellow: SceneRGB(hex: 0xF0BF33)

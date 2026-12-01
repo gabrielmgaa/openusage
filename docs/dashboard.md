@@ -31,7 +31,8 @@ The ring center is always two short lines — a compact number on top and a quie
 ## Baturité scene
 
 While the scene is on (Settings › Scene), the dashboard shows Baturité in pixel art behind the cards: the
-serra with its chapel, the Mosteiro, the waterfall, the town, the Matriz, the plaza and the station. The list
+serra with its chapel, the Mosteiro, the waterfall, the town with its houses, the white and yellow Matriz,
+the plaza with its trees and lamps, and the station. The list
 opens on the time and the part of the day on open sky; Total Spend and the provider cards turn to dark glass
 over the town, which fades into shadow toward the bottom. Customize and Settings keep their plain background.
 
@@ -42,7 +43,10 @@ Everything that changes happens inside the scene:
 - **Season.** Rainy (January to June): the serra is green and the sky overcast. Dry (July to December): the
   lower slope turns brown. Settings can fix either.
 - **Dates.** São João (20 to 30 June): bunting, a bonfire and lanterns. Christmas (20 December to 6 January):
-  lights on the Matriz and a star on the serra. Friday night: string lights over the plaza.
+  lights on the Matriz, a tree in the plaza and a star on the serra. New Year's Eve (from 18:00 on 31 December
+  to 04:00 on 1 January): fireworks over the serra. Carnival (Saturday to Tuesday before Ash Wednesday):
+  confetti and streamers. 7 September: green and yellow bunting and the flag. Friday night: string lights over
+  the plaza. The caption under the clock names the date.
 - **Usage.** The most-used limit pinned to the menu bar sets a wildfire on the slope: a small fire from 80%
   used, a blaze from 95%, and once it is used up the fire is out and the burnt slope keeps smoking. With
   nothing pinned, or only values without a limit, there is no fire.

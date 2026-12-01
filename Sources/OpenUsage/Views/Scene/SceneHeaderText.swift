@@ -11,6 +11,9 @@ struct SceneHeaderText: Equatable, Sendable {
         case .fridayNight: "Sexta"
         case .saoJoao: "São João"
         case .christmas: "Natal"
+        case .carnival: "Carnaval"
+        case .independence: "7 de Setembro"
+        case .newYear: "Ano Novo"
         }
         caption = ([phase.label] + [date].compactMap { $0 } + ["Baturité"]).joined(separator: " · ")
     }
