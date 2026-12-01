@@ -42,10 +42,21 @@ RESOURCE_BUNDLE_NAME="${TARGET_NAME}_${TARGET_NAME}.bundle"
 ENTITLEMENTS="$ROOT_DIR/script/OpenUsage.dev.entitlements.plist"
 SIGN_ENTITLEMENTS="$ROOT_DIR/script/OpenUsage.local.entitlements.plist"
 
+# ENERGY_PROBE=1 compiles in the hooks script/measure_energy.sh --auto drives (Support/EnergyProbe.swift): the
+# scene's inputs pinned and the panel opened by notification. It keeps CONFIG=release because a debug build is
+# far too slow to measure, and it refuses any bundle id but the dev one so it can never reach the installed app.
+PROBE_FLAGS=()
+if [ "${ENERGY_PROBE:-0}" = "1" ]; then
+  case "$BUNDLE_ID" in
+    *.dev) PROBE_FLAGS=(-Xswiftc -DENERGY_PROBE) ;;
+    *) echo "ENERGY_PROBE=1 is for the dev bundle only (BUNDLE_ID is $BUNDLE_ID)" >&2; exit 1 ;;
+  esac
+fi
+
 pkill -x "$TARGET_NAME" >/dev/null 2>&1 || true
 
-echo "==> swift build ($CONFIG)"
-swift build -c "$CONFIG"
+echo "==> swift build ($CONFIG${PROBE_FLAGS[*]+, energy probe})"
+swift build -c "$CONFIG" ${PROBE_FLAGS[@]+"${PROBE_FLAGS[@]}"}
 BUILD_DIR="$(swift build -c "$CONFIG" --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$TARGET_NAME"
 BUILD_CLI_BINARY="$BUILD_DIR/openusage-cli"

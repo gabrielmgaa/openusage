@@ -118,7 +118,7 @@ final class BaturiteSceneNSView: NSView {
     private func draw() {
         guard window != nil, bounds.width > 0, bounds.height > 0 else { return }
         if isAnimating { frozenTime = Date().timeIntervalSince(startedAt) }
-        let state = SceneState.make(now: Date(), calendar: .current, fire: fire, season: season)
+        let state = SceneState.make(now: EnergyProbe.sceneNow(), calendar: .current, fire: EnergyProbe.sceneFire(fire), season: season)
         guard let image = images.composite(for: state, size: bounds.size, time: frozenTime) else { return }
         layer?.contents = image
     }
