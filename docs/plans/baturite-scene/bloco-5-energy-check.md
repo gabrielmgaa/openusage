@@ -32,4 +32,30 @@ No Swift code, so no seams. Done when: `script/measure_energy.sh` runs on the ow
 
 ## Result
 
-`script/measure_energy.sh` written; `shellcheck` clean; `bash -n` clean. **The measurement itself is pending on the owner's Mac** (pending 2): run it on a local build with `./script/build_and_run.sh run`, then paste the table here.
+`script/measure_energy.sh` written; `shellcheck` clean; `bash -n` clean. Measured on the owner's Mac (macOS 27.2.1).
+
+**First run (SwiftUI `TimelineView`), 2026-12-01 14:51: over budget.**
+
+| Phase | Avg CPU % | Peak CPU % |
+|---|---|---|
+| 1. Panel closed | 0.52 | 12.10 |
+| 2. Panel open, scene off | 1.11 | 25.30 |
+| 3. Panel open, scene on | 74.75 | 154.70 |
+
+The scene added 73.64 CPU points. The `TimelineView` re-evaluated the dashboard on every display refresh, and
+SwiftUI redrew every card and its glass with it. Fix (bc9379b): the frames go into an `NSView`'s layer from a
+12 fps timer (once a minute while held still, none while hidden). The script also samples WindowServer.
+
+**Second run (layer and timer), 2026-12-01 15:01: within budget with the panel open.**
+
+| Phase | OpenUsage avg CPU % | OpenUsage peak | WindowServer avg CPU % | WindowServer peak |
+|---|---|---|---|---|
+| 1. Panel closed | 0.30 | 1.80 | 55.84 | 58.30 |
+| 2. Panel open, scene off | 0.41 | 1.90 | 88.35 | 93.10 |
+| 3. Panel open, scene on | 2.33 | 4.40 | 78.80 | 82.70 |
+
+- Open: the scene adds 1.92 CPU points (budget +3).
+- WindowServer serves every app on the Mac, so its level swings by tens of points between phases; it was lower
+  with the scene on, so no cost from the scene shows above that noise.
+- Closed: 0.30% against an absolute 0.2%. With the panel closed the scene's timer is stopped, so this is the
+  app's own background work (provider refreshes); a closed run with the scene off would confirm it.
