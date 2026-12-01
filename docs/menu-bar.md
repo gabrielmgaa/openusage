@@ -27,6 +27,13 @@ Settings → Privacy → **Hide From Screen Share** (off by default). While your
 
 Detection rides the system's own "an app is capturing the screen" signal — the same one that lights the capture indicator in the menu bar — checked the instant it changes and re-checked every few seconds while the setting is on.
 
+## The scene's flame
+
+While the [Baturité scene](dashboard.md#baturité-scene) is on and your most-used pinned limit is at 80% used or
+more (or used up), a small pixel flame follows the numbers in the strip, in both styles. The numbers keep their
+place. It never shows while usage is hidden for screen sharing, and it clears at the next refresh after the
+scene is turned off.
+
 ## What the strip shows
 
 The strip only renders real data. A starred metric with nothing fetched yet is skipped; a provider whose stars all lack data disappears entirely (icon included). When nothing has data, the strip falls back to the app icon. Stars follow your Customize order — Always Visible metrics first, then On Demand ones. A metric can be starred whether it's Always Visible or On Demand.

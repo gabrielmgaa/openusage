@@ -23,6 +23,8 @@ struct DashboardView: View {
     @Environment(PopoverTransparencyStore.self) private var transparency
     @Environment(UpdaterController.self) private var updater
     @Environment(\.reduceAnimations) private var reduceAnimations
+    @AppStorage(SceneSetting.key) private var sceneEnabled = SceneSetting.fallback
+    @AppStorage(SceneSetting.seasonKey) private var sceneSeason = SceneSeasonSetting.automatic
     @State private var reorderLift: ReorderLift?
     /// The panel height SwiftUI drives — the single animation clock. `PanelHeightModifier` follows it
     /// frame-by-frame onto the AppKit panel, so the window resize rides the same spring as the screen
@@ -415,6 +417,26 @@ struct DashboardView: View {
     /// stays stable across the slide via the `ForEach` key in `modeBody`.
     @ViewBuilder
     private func screenView(_ screen: PopoverScreen, includeChrome: Bool = true) -> some View {
+        if screen == .dashboard && sceneEnabled {
+            // The scene is the dashboard page's own background, so it slides with the page; the page is
+            // dark over it and its cards dark glass. The fire follows the limits pinned to the menu bar.
+            chromedScreen(screen, includeChrome: includeChrome)
+                .environment(\.popoverSurfaceTreatment, .scene)
+                .environment(\.colorScheme, .dark)
+                .background {
+                    BaturiteSceneView(
+                        fire: SceneFire.make(pinned: layout.pinnedGroups, data: { dataStore.data(for: $0) }),
+                        season: sceneSeason,
+                        isShown: transparency.popoverShown
+                    )
+                }
+        } else {
+            chromedScreen(screen, includeChrome: includeChrome)
+        }
+    }
+
+    @ViewBuilder
+    private func chromedScreen(_ screen: PopoverScreen, includeChrome: Bool) -> some View {
         scrollBody(for: screen)
             // Auto-fit: the scroll content publishes its intrinsic height (invariant to the viewport),
             // which we sum with the chrome into this screen's ideal window height. Keyed by the per-page
@@ -495,7 +517,7 @@ private struct PopoverSurface: View {
             switch treatment {
             case .opaque:
                 Theme.traySurface
-            case .translucent:
+            case .translucent, .scene:
                 // Clear so what's behind the page shows through: the behind-window vibrancy backdrop —
                 // the blurred desktop for increased/drunk, and the same desktop tinted by the party
                 // gradient for party mode.

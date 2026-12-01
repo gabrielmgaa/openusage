@@ -31,6 +31,13 @@ time; it also reports unavailable iCloud, loading, write, and malformed-file sta
 | Time Format | Auto / 12-hour / 24-hour | How exact times read (e.g. "Resets today at 6:38 PM" vs "18:38"). Auto follows the system. |
 | Increase Transparency | Off / On | Off (default) keeps the popover a solid panel. On makes it translucent so your desktop shows through, while keeping the numbers and Options control legible with adaptive surfaces. It pauses automatically when you have the macOS **Reduce Transparency** or **Increase Contrast** accessibility setting turned on (a note explains why), so it never works against those preferences. |
 
+## Scene
+
+| Setting | Options | What it does |
+|---|---|---|
+| Baturité Scene | Off / On | On by default. Shows Baturité in pixel art behind the dashboard, changing with the hour, the season, special dates and your pinned limits. See [Dashboard § Baturité scene](dashboard.md#baturité-scene). |
+| Season | Automatic / Rainy / Dry | Automatic follows the month (rainy January to June, dry July to December). Disabled while the scene is off. |
+
 ## Usage Display
 
 | Setting | Options | What it does |

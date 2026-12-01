@@ -23,6 +23,8 @@ struct SettingsScreen: View {
     @AppStorage(DensitySetting.key) private var density = DensitySetting.regular
     @AppStorage(ReduceAnimationsSetting.key) private var reduceAnimations = ReduceAnimationsSetting.fallback
     @AppStorage(LogLevelSetting.key) private var logLevel = LogLevelSetting.fallback
+    @AppStorage(SceneSetting.key) private var sceneEnabled = SceneSetting.fallback
+    @AppStorage(SceneSetting.seasonKey) private var sceneSeason = SceneSeasonSetting.automatic
     /// Surfaced under the Advanced rows when copying the path or revealing the file fails.
     @State private var logActionError: String?
     /// macOS notification authorization for OpenUsage, surfaced in the Notifications section so a
@@ -56,6 +58,7 @@ struct SettingsScreen: View {
             generalSection
             ICloudSyncSettingsSection(sync: container.iCloudSync)
             appearanceSection
+            sceneSection
             usageDisplaySection
             notificationsSection
             privacySection
@@ -179,6 +182,20 @@ struct SettingsScreen: View {
                     inlineNotice("macOS Reduce Transparency or Increase Contrast is on, so the party stays paused.")
                 }
             }
+        }
+    }
+
+    /// The Baturité scene behind the dashboard: on by default; the season follows the month unless fixed.
+    private var sceneSection: some View {
+        section("Scene") {
+            row("Baturité Scene") {
+                Toggle("", isOn: $sceneEnabled)
+                    .settingsSwitchStyle()
+            }
+            row("Season") {
+                picker($sceneSeason, options: SceneSeasonSetting.allCases, label: \.label)
+            }
+            .disabled(!sceneEnabled)
         }
     }
 

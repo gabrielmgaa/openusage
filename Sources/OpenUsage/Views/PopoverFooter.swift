@@ -70,17 +70,24 @@ struct PopoverFooter: View {
         } label: {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 HStack(spacing: 5) {
+                    // The refresh mark makes the line read as the button it is; the spinner takes its place
+                    // while a refresh runs, so the line never shifts.
+                    if isUpdating {
+                        MotionAwareProgressView(controlSize: .mini)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .fontWeight(.semibold)
+                            .accessibilityHidden(true)
+                    }
                     Text(updateStatusText(now: context.date))
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                    if isUpdating {
-                        MotionAwareProgressView(controlSize: .mini)
-                    }
                 }
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RefreshButtonStyle())
+        .accessibilityHint("Refreshes every provider now")
         .keyboardShortcut("r", modifiers: .command)
         .hoverTooltip("Refresh now (⌘R)")
         .disabled(isUpdating)
@@ -105,5 +112,18 @@ struct PopoverFooter: View {
             return "Next update in \(minutes)m"
         }
         return "Next update in \(totalSeconds)s"
+    }
+}
+
+/// The footer's refresh line answers the press at once, scaling down slightly while held, so a click
+/// feels heard before the refresh comes back.
+private struct RefreshButtonStyle: ButtonStyle {
+    @Environment(\.reduceAnimations) private var reduceAnimations
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceAnimations ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(reduceAnimations ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

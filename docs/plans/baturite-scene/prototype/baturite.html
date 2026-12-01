@@ -1,0 +1,1573 @@
+<title>Tema Baturité</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@500&family=Silkscreen&display=swap">
+<style>
+/* artifact-powered · base. Cole no topo da página, dentro de <style>, depois deste <link>:
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+*/
+
+/* ---------- tokens: tema claro (padrão) ---------- */
+:root {
+  --bg: #f6f6f7; --surface: #ffffff; --surface-2: #f1f1f3; --track: #e7e7ea;
+  --text-strong: #0c0d0f; --text: #383b41; --text-muted: #686c75; --text-faint: #989ca4;
+  --line: #e4e4e7; --line-strong: #d3d3d8; --tint: rgba(12,13,15,.05);
+  --action: #0c0d0f; --action-ink: #ffffff;
+  --ok: #1d8a55; --ok-bg: rgba(29,138,85,.09);
+  --risk: #cc3b3b; --risk-bg: rgba(204,59,59,.08);
+  --warn: #9a6a00; --warn-bg: rgba(196,140,0,.1);
+  --info: #2068c0; --info-bg: rgba(32,104,192,.08);
+  --attn: #b5561b; --attn-bg: rgba(181,86,27,.08);
+  --dep: #6a52c8; --dep-bg: rgba(106,82,200,.08);
+  --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fs-cap: 12px; --fs-sm: 13.5px; --fs-base: 15px; --fs-lead: 17px; --fs-h3: clamp(21px, 2.6vw, 24px); --fs-h2: clamp(24px, 3.4vw, 31px); --fs-h1: clamp(34px, 5.6vw, 52px);
+  --lh-body: 1.62;
+  --r-card: 12px; --r-control: 6px; --r-badge: 4px;
+  --col: 1240px; --wide: 1440px;
+  color-scheme: light;
+}
+/* ---------- tema escuro: pelo sistema, pelo host (data-theme) ou pelo seletor da página (data-mode) ---------- */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-mode="light"]) {
+  --bg: #0a0a0b; --surface: #111113; --surface-2: #18191b; --track: #232428;
+  --text-strong: #f4f4f5; --text: #c8cbd1; --text-muted: #8b8f97; --text-faint: #5f636b;
+  --line: #222327; --line-strong: #2f3136; --tint: rgba(255,255,255,.06);
+  --action: #f4f4f5; --action-ink: #0a0a0b;
+  --ok: #4fbf87; --ok-bg: rgba(79,191,135,.11); --risk: #ec6a6a; --risk-bg: rgba(236,106,106,.1);
+  --warn: #e0b44a; --warn-bg: rgba(224,180,74,.1); --info: #63a9f0; --info-bg: rgba(99,169,240,.1);
+  --attn: #ec9a5a; --attn-bg: rgba(236,154,90,.1); --dep: #a596f2; --dep-bg: rgba(165,150,242,.11);
+  color-scheme: dark; } }
+:root[data-theme="dark"]:not([data-mode="light"]), :root[data-mode="dark"] {
+  --bg: #0a0a0b; --surface: #111113; --surface-2: #18191b; --track: #232428;
+  --text-strong: #f4f4f5; --text: #c8cbd1; --text-muted: #8b8f97; --text-faint: #5f636b;
+  --line: #222327; --line-strong: #2f3136; --tint: rgba(255,255,255,.06);
+  --action: #f4f4f5; --action-ink: #0a0a0b;
+  --ok: #4fbf87; --ok-bg: rgba(79,191,135,.11); --risk: #ec6a6a; --risk-bg: rgba(236,106,106,.1);
+  --warn: #e0b44a; --warn-bg: rgba(224,180,74,.1); --info: #63a9f0; --info-bg: rgba(99,169,240,.1);
+  --attn: #ec9a5a; --attn-bg: rgba(236,154,90,.1); --dep: #a596f2; --dep-bg: rgba(165,150,242,.11);
+  color-scheme: dark; }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-sans); font-optical-sizing: auto; font-size: var(--fs-base); line-height: var(--lh-body);
+  letter-spacing: -0.006em; font-feature-settings: 'cv01', 'ss03', 'calt'; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+h1, h2, h3, h4 { margin: 0; color: var(--text-strong); text-wrap: balance; }
+h1 { font-size: var(--fs-h1); line-height: 1.04; letter-spacing: -0.026em; font-weight: 510; max-width: 18ch; }
+h2 { font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -0.02em; font-weight: 510; }
+h3 { font-size: var(--fs-h3); line-height: 1.3; letter-spacing: -0.016em; font-weight: 510; max-width: 40ch; }
+p { margin: 0; }
+p, dd, li { text-wrap: pretty; }
+strong { font-weight: 590; color: var(--text-strong); }
+a { color: var(--text-strong); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: var(--r-control); }
+code, .mono { font-family: var(--f-mono); font-size: .84em; letter-spacing: -0.01em; background: var(--tint); padding: .1em .35em; border-radius: var(--r-badge); }
+.lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--text-muted); max-width: 62ch; letter-spacing: -0.011em; }
+.eyebrow, .label { font-size: 13px; font-weight: 510; color: var(--text-faint); letter-spacing: -0.005em; }
+.muted { color: var(--text-muted); }
+.small { font-size: var(--fs-sm); line-height: 1.55; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: var(--col); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px 120px; }
+section { padding-top: 56px; display: grid; gap: 18px; scroll-margin-top: 64px; }
+.section-head { display: grid; gap: 8px; }
+.grid { display: grid; gap: 12px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } }
+.wide { --w: min(var(--wide), calc(100vw - 48px)); width: var(--w); margin-inline: calc((100% - var(--w)) / 2); }
+
+/* ---------- superfícies ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; min-width: 0; }
+.panel { background: var(--surface-2); border-radius: 10px; padding: 14px; display: grid; gap: 12px; align-content: start; min-width: 0; font-size: var(--fs-sm); }
+.context { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-card); padding: 14px 16px; display: grid; gap: 6px; }
+.context p { color: var(--text-muted); max-width: 68ch; }
+
+/* ---------- selos e notas ---------- */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 510; line-height: 1.25; padding: 3px 7px; border-radius: var(--r-badge); background: var(--tint); color: var(--text-muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.risk { background: var(--risk-bg); color: var(--risk); }
+.tag.warn { background: var(--warn-bg); color: var(--warn); } .tag.info { background: var(--info-bg); color: var(--info); }
+.tag.attn { background: var(--attn-bg); color: var(--attn); } .tag.dep { background: var(--dep-bg); color: var(--dep); }
+.rec { font-size: 10.5px; font-weight: 590; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); background: var(--ok-bg); padding: 2px 6px; border-radius: var(--r-badge); }
+.note { font-size: var(--fs-sm); line-height: 1.55; padding: 10px 12px; border-radius: var(--r-control); background: var(--surface-2); color: var(--text); box-shadow: inset 2px 0 0 var(--line-strong); }
+.note strong { font-weight: 510; }
+.note.risk { box-shadow: inset 2px 0 0 var(--risk); background: var(--risk-bg); } .note.risk strong { color: var(--risk); }
+.note.dep { box-shadow: inset 2px 0 0 var(--dep); background: var(--dep-bg); } .note.dep strong { color: var(--dep); }
+.note.ok { box-shadow: inset 2px 0 0 var(--ok); } .note.ok strong { color: var(--ok); }
+
+/* ---------- ficha (explicação de um assunto) ---------- */
+.sheet { display: grid; gap: 16px; }
+.sheet-body { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .sheet-body { grid-template-columns: minmax(0, 1fr); } }
+.sheet dl { margin: 0; display: grid; gap: 14px; }
+.sheet dt { font-size: 13px; font-weight: 510; color: var(--text-faint); }
+.sheet dd { margin: 3px 0 0; max-width: 62ch; }
+.touches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.touches .zone { font-size: 12.5px; font-weight: 510; padding: 2px 8px; border-radius: var(--r-badge); background: var(--tint); color: var(--text); }
+.touches .rail { display: inline-flex; gap: 3px; margin-left: 4px; }
+.touches .rail b { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.touches .rail b.on { background: var(--text-strong); }
+
+/* ---------- régua de trade-off ---------- */
+.scales { display: grid; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.scale { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: center; font-size: 12.5px; }
+.scale .lab { color: var(--text-muted); }
+.scale .word { color: var(--text-faint); font-size: 12px; }
+.scale .dots { display: flex; gap: 4px; }
+.scale .dots b { width: 22px; height: 8px; border-radius: 3px; background: var(--track); }
+.scale.gain .dots b.f { background: var(--ok); } .scale.risk .dots b.f { background: var(--risk); }
+.scale.effort .dots b.f { background: var(--warn); } .scale.undo .dots b.f { background: var(--text-muted); }
+
+/* ---------- barras ---------- */
+.bars { display: grid; gap: 7px; }
+.bars + .bars { border-top: 1px solid var(--line); padding-top: 12px; }
+.bars .cap { font-size: var(--fs-sm); font-weight: 590; line-height: 1.4; color: var(--text-strong); }
+.bar { display: grid; grid-template-columns: minmax(84px, 128px) 1fr auto; gap: 8px; align-items: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.bar .track { display: block; height: 12px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--text-faint); border-radius: 3px; transform-origin: left; animation: grow 600ms var(--ease-out) both; }
+.bar.main .fill { background: var(--text-strong); } .bar.good .fill { background: var(--ok); } .bar.bad .fill { background: var(--risk); }
+.bar .val { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+@keyframes grow { from { transform: scaleX(.08); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
+
+/* ---------- antes e depois ---------- */
+.flow { display: grid; gap: 10px; }
+.flow .row { display: grid; gap: 5px; }
+.flow .row > .lab { font-size: 12.5px; font-weight: 510; color: var(--text-faint); }
+.flow .steps { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.flow .st { font-size: 12px; padding: 4px 8px; border-radius: var(--r-control); background: var(--surface); border: 1px solid var(--line); }
+.flow .st.cut { text-decoration: line-through; color: var(--text-faint); background: var(--risk-bg); border-color: transparent; }
+.flow .st.new { background: var(--ok-bg); color: var(--ok); border-color: transparent; font-weight: 590; }
+.flow .st.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.flow .ar { color: var(--text-faint); font-size: 12px; }
+
+/* ---------- formulário ---------- */
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out); }
+.opt:active { transform: scale(0.985); }
+.opt.sel { border-color: var(--text-strong); background: var(--surface-2); }
+.opt input { margin: 3px 0 0; accent-color: var(--action); width: 16px; height: 16px; }
+.opt .ot { font-weight: 560; color: var(--text-strong); display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.opt .od { display: block; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); margin-top: 3px; max-width: 70ch; }
+textarea, input[type="text"] { font: inherit; font-size: 14px; width: 100%; padding: 10px 12px; border-radius: var(--r-control); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-strong); }
+textarea { min-height: 64px; resize: vertical; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.check input { accent-color: var(--attn); width: 16px; height: 16px; margin: 0; }
+
+/* ---------- botões e seletores ---------- */
+.btn { font: inherit; font-size: var(--fs-sm); font-weight: 590; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-control);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-strong); cursor: pointer; transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease; }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--action); color: var(--action-ink); border-color: transparent; }
+.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.btn kbd { font-family: var(--f-mono); font-size: 11px; padding: 1px 5px; border-radius: var(--r-badge); background: color-mix(in srgb, currentColor 12%, transparent); }
+.seg { display: inline-flex; background: var(--tint); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; font-weight: 510; border: 0; background: transparent; color: var(--text-muted); padding: 4px 9px; border-radius: var(--r-control); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text-strong); box-shadow: 0 0 0 1px var(--line); }
+.toast { font-size: 13px; font-weight: 590; color: var(--ok); opacity: 0; transition: opacity 200ms ease; }
+.toast.show { opacity: 1; }
+
+/* ---------- barras fixas (topo e passo a passo) ---------- */
+.appbar, .pager { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); }
+.appbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; border-bottom: 1px solid var(--line); }
+.pager { position: fixed; inset: auto 0 0 0; z-index: 25; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.appbar .inner, .pager .inner { max-width: var(--col); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.appbar .name { font-weight: 590; font-size: 14px; color: var(--text-strong); letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.appbar .where { font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.progress .meter { width: 90px; height: 6px; background: var(--tint); border-radius: 99px; overflow: hidden; }
+.progress .meter i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width 400ms var(--ease-out); }
+.dots-rail { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; min-width: 0; }
+.dots-rail .sep { width: 6px; }
+.dots-rail button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 3px; background: var(--line-strong); cursor: pointer; }
+.dots-rail button.answered { background: var(--ok); } .dots-rail button.confused { background: var(--attn); }
+.dots-rail button.edge { background: var(--text-faint); border-radius: 50%; }
+.dots-rail button.cur { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text-strong); }
+body.has-pager { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 560px) { .btn .lbl, .appbar .where { display: none; } .progress .meter { width: 48px; } .dots-rail button { width: 9px; height: 9px; } }
+
+/* ---------- mapa do sistema (SVG) ---------- */
+.map { padding: 20px; }
+.map-scroll { overflow-x: auto; }
+.map-scroll svg { display: block; width: 100%; min-width: 1080px; height: auto; }
+.zone-frame { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
+.zone-frame.inner { fill: var(--surface); }
+.zone-frame.dashed { fill: none; stroke: var(--line-strong); stroke-dasharray: 4 4; }
+.zone-label { font-family: var(--f-sans); font-size: 13px; font-weight: 510; fill: var(--text-muted); }
+.zone-sub { font-family: var(--f-sans); font-size: 12px; fill: var(--text-faint); }
+.node { cursor: pointer; }
+.node > rect:first-child { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; transition: stroke 150ms ease; }
+.node text { font-family: var(--f-sans); }
+.node .t1 { font-size: 15px; font-weight: 590; fill: var(--text-strong); letter-spacing: -0.01em; }
+.node .t2 { font-size: 12.5px; fill: var(--text); }
+.node .t3 { font-size: 12px; fill: var(--text-muted); }
+.node .t3.bad { fill: var(--risk); }
+.node.problem > rect:first-child { stroke: var(--risk); stroke-width: 1.5; }
+/* Mapa vivo (faixa): com data-lit, só as peças da etapa escolhida ficam inteiras; as outras apagam. */
+.map[data-lit] .node { opacity: 0.32; transition: opacity 200ms var(--ease-out); }
+.map[data-lit] .node.lit { opacity: 1; }
+.map[data-lit] .node.lit > rect:first-child { stroke: var(--text-strong); stroke-width: 2; }
+.map[data-lit] .node.lit.problem > rect:first-child { stroke: var(--risk); stroke-width: 2.5; }
+.step-badge { cursor: help; }
+.node .pill rect { fill: var(--tint); }
+.node .count { font-size: 11px; font-weight: 510; fill: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) { .node:hover > rect:first-child { stroke: var(--text-strong); } }
+.node:focus-visible > rect:first-child { stroke: var(--text-strong); stroke-width: 2; }
+.edge { stroke: var(--text-faint); stroke-width: 1.4; fill: none; }
+.arrowhead { fill: var(--text-faint); }
+.step-badge circle { fill: var(--text-strong); }
+.step-badge text { font-family: var(--f-sans); font-size: 11.5px; font-weight: 590; fill: var(--bg); }
+.map-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 24px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; counter-reset: passo; }
+.map-steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: var(--fs-sm); line-height: 1.5; counter-increment: passo; }
+.map-steps li::before { content: counter(passo); width: 20px; height: 20px; border-radius: 50%; background: var(--text-strong); color: var(--bg); font-size: 11.5px; font-weight: 590; display: grid; place-items: center; margin-top: 1px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 12px; font-size: 13px; color: var(--text-muted); }
+.map-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; border: 1.5px solid var(--line-strong); }
+.map-legend i.bad { border-color: var(--risk); } .map-legend i.zone { background: var(--surface-2); border-color: var(--line); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- colinha e termos ---------- */
+/* Colinha: glossário ao lado do formulário com cada nome técnico usado na ficha. */
+.form-with-glossary { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; }
+@media (max-width: 760px) { .form-with-glossary { grid-template-columns: minmax(0, 1fr); } }
+.glossary { position: sticky; top: 72px; display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-sm); }
+.glossary h4 { font-size: 13px; font-weight: 510; color: var(--text-faint); }
+.glossary dl { margin: 0; display: grid; gap: 10px; }
+.glossary dt { font-weight: 590; color: var(--text-strong); }
+.glossary dd { margin: 2px 0 0; color: var(--text-muted); line-height: 1.5; }
+/* Termo com dica: sublinhado pontilhado; a dica aparece ao passar o mouse ou focar (toque no celular). */
+.term { position: relative; text-decoration: underline dotted var(--text-faint); text-underline-offset: 3px; cursor: help; }
+.term::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 40; width: max-content; max-width: 280px;
+  padding: 8px 10px; border-radius: var(--r-control); background: var(--text-strong); color: var(--bg); font-size: 12.5px; font-weight: 400; line-height: 1.45; text-wrap: pretty;
+  opacity: 0; transform: translateY(2px) scale(0.98); transform-origin: bottom left; pointer-events: none; transition: opacity 125ms ease-out, transform 125ms var(--ease-out); transition-delay: 0ms; }
+.term:hover::after, .term:focus-visible::after { opacity: 1; transform: none; transition-delay: 250ms; }
+
+/* ---------- faixa (escolhida em 02/11/2026): sequência de etapas numa linha + painel da etapa escolhida ---------- */
+/* Números de abertura: até três, grandes, com a unidade em texto pequeno ao lado. */
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.figure { display: grid; gap: 4px; }
+.figure .v { font-size: 40px; line-height: 1; font-weight: 510; letter-spacing: -0.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figure .k { font-size: var(--fs-sm); color: var(--text-muted); }
+/* A faixa: um ponto numerado por etapa, ligados por uma linha; rola dentro de si no celular. */
+.strip { overflow-x: auto; padding-block: 4px 8px; }
+.strip ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 8), minmax(104px, 1fr)); position: relative; min-width: calc(var(--steps, 8) * 104px); }
+.strip ol::before { content: ""; position: absolute; left: calc(100% / var(--steps, 8) / 2); right: calc(100% / var(--steps, 8) / 2); top: 17px; height: 2px; background: var(--line-strong); }
+.strip button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 8px; padding: 0 6px; border-radius: 8px; text-align: center; position: relative; }
+.strip button:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+.strip .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line-strong); font-weight: 590; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; transition: transform 160ms var(--ease-out); }
+.strip .dot.stop { border-color: var(--risk); }
+.strip button[aria-current="true"] .dot { background: var(--action); border-color: var(--action); color: var(--action-ink); transform: scale(1.08); }
+.strip .rl { font-size: 12.5px; line-height: 1.3; color: var(--text-muted); max-width: 13ch; }
+.strip button[aria-current="true"] .rl { color: var(--text-strong); font-weight: 510; }
+.strip-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-muted); }
+.strip-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); margin-right: 6px; vertical-align: -1px; }
+.strip-legend i.stop { border-color: var(--risk); }
+/* Painel da etapa: esquerda conta (título, uma frase, fatos), direita mostra (desenho, passos). */
+.strip-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 28px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; animation: panel-in 220ms var(--ease-out) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
+.strip-panel > div { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.strip-panel h2 { font-size: 27px; }
+.strip-panel .one { font-size: 16px; line-height: 1.6; color: var(--text-muted); max-width: 52ch; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fact { background: var(--surface-2); border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
+.fact .k { font-size: 12px; color: var(--text-faint); }
+.fact .v { font-size: 14px; font-weight: 510; color: var(--text-strong); }
+.fact.ok .v { color: var(--ok); } .fact.risk .v { color: var(--risk); } .fact.warn .v { color: var(--warn); }
+.howlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: how; }
+.howlist li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: var(--fs-sm); line-height: 1.5; counter-increment: how; }
+.howlist li::before { content: counter(how); width: 22px; height: 22px; border-radius: 6px; background: var(--tint); color: var(--text-muted); display: grid; place-items: center; font-size: 12px; font-weight: 590; }
+/* Antes → depois em número grande: a mudança do bloco num relance. */
+.vs-box { background: var(--surface-2); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.vs-box .cap { font-size: 12.5px; color: var(--text-faint); }
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.vs .side { display: grid; gap: 2px; min-width: 0; }
+.vs .k { font-size: 12px; color: var(--text-faint); }
+.vs .v { font-size: 26px; font-weight: 510; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.vs .after .v { color: var(--ok); } .vs .after.bad .v { color: var(--risk); }
+.vs .arrow { color: var(--text-faint); font-size: 18px; }
+/* Detalhes recolhidos: o texto longo da ficha fica aqui, fechado por padrão. */
+details.more { border-top: 1px solid var(--line); padding-top: 14px; }
+.strip-panel > details.more { grid-column: 1 / -1; }
+details.more summary { cursor: pointer; font-size: 13.5px; font-weight: 510; color: var(--text-strong); list-style: none; display: inline-flex; gap: 8px; align-items: center; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: "+"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--tint); color: var(--text-muted); font-size: 13px; }
+details.more[open] summary::before { content: "−"; }
+details.more dl { margin: 14px 0 0; display: grid; gap: 12px; }
+details.more dt { font-size: 13px; font-weight: 510; color: var(--text-faint); }
+details.more dd { margin: 3px 0 0; font-size: var(--fs-sm); line-height: 1.55; max-width: 62ch; }
+@media (max-width: 760px) {
+  .figures, .strip-panel { grid-template-columns: minmax(0, 1fr); }
+  .strip-panel { padding: 20px; }
+  .figure .v { font-size: 30px; }
+}
+
+/* ---------- navegação no fim do painel e dica em cartão (02/11/2026) ---------- */
+/* Fim do painel: anterior e próximo com o título do vizinho, para ler de cima para baixo sem voltar à faixa. */
+.strip-next { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.strip-next button { all: unset; cursor: pointer; display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); transition: transform 160ms var(--ease-out); }
+.strip-next button:active { transform: scale(0.985); }
+.strip-next button:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .strip-next button:hover { border-color: var(--line-strong); } }
+.strip-next .dir { font-size: 12px; color: var(--text-faint); }
+.strip-next .ttl { font-size: 14px; font-weight: 510; color: var(--text-strong); }
+.strip-next .next { text-align: right; grid-column: 2; }
+/* Dica em cartão: substitui a dica de uma frase quando bindTermCards está ligado (classe no <html>). */
+.term-cards .term::after { content: none; }
+.term-card { position: fixed; z-index: 50; width: min(320px, calc(100vw - 32px)); padding: 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); display: grid; gap: 8px; font-size: var(--fs-sm); line-height: 1.5;
+  opacity: 0; transform: translateY(4px) scale(0.98); pointer-events: none; transition: opacity 125ms ease-out, transform 125ms var(--ease-out); }
+.term-card[data-open] { opacity: 1; transform: none; pointer-events: auto; }
+.term-card .tt { font-weight: 590; color: var(--text-strong); font-family: var(--f-mono); font-size: 13px; }
+.term-card .tw { font-size: 12.5px; color: var(--text-faint); }
+.term-card .tb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-faint); padding-top: 8px; border-top: 1px solid var(--line); }
+.term-card .tb button { all: unset; cursor: pointer; font-size: 12px; font-weight: 510; padding: 2px 8px; border-radius: var(--r-badge); background: var(--tint); color: var(--text-strong); }
+.term-card .tb button:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 1px; }
+
+/* ---------- resumo de 30 segundos e mini-mapa (02/11/2026) ---------- */
+/* Resumo: três linhas (problema, conserto, o que ele faz agora) logo abaixo do título. */
+.tldr { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.tldr > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 14px 18px; align-items: baseline; }
+.tldr > div + div { border-top: 1px solid var(--line); }
+.tldr .k { font-size: 13px; font-weight: 510; color: var(--text-faint); display: flex; gap: 8px; align-items: center; }
+.tldr .k i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.tldr .k i.risk { background: var(--risk); } .tldr .k i.ok { background: var(--ok); } .tldr .k i.dep { background: var(--dep); }
+.tldr .v { font-size: 15.5px; line-height: 1.55; color: var(--text-strong); max-width: 80ch; }
+/* Mini-mapa: o caminho do mapa grande em pílulas; as peças que a etapa toca ficam acesas. */
+.minimap { display: grid; gap: 8px; }
+.strip-panel > .minimap { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; }
+.minimap ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; align-items: center; }
+.minimap li { display: flex; align-items: center; }
+.minimap li + li::before { content: ""; width: 8px; height: 1.5px; background: var(--line-strong); margin: 0 2px; }
+.minimap .pc { font-size: 12px; font-weight: 510; padding: 4px 7px; border-radius: var(--r-control); border: 1px solid var(--line); color: var(--text-faint); background: var(--surface); white-space: nowrap; }
+.minimap .pc.on { color: var(--action-ink); background: var(--action); border-color: var(--action); }
+.minimap .pc.on.problem { background: var(--risk); border-color: var(--risk); color: #fff; }
+@media (max-width: 760px) { .tldr > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ---------- painel da faixa por faixas horizontais, sem nada recolhido (02/11/2026) ---------- */
+/* Ordem: cabeça (texto | fatos) → corpo (passos | desenho) → quatro caixinhas de contexto → notas de risco e dependência → vizinhos. */
+.strip-panel.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+.strip-panel.rows > .pr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; padding: 26px 28px; align-items: start; }
+.strip-panel.rows > .pr + .pr { border-top: 1px solid var(--line); }
+.strip-panel.rows > .pr > div { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.strip-panel.rows .facts { align-self: center; }
+.info-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.strip-panel.rows > .pr.full { grid-template-columns: minmax(0, 1fr); }
+.info-tile { background: var(--surface-2); border-radius: 10px; padding: 14px; display: grid; gap: 6px; align-content: start; }
+.info-tile .k { font-size: 12.5px; font-weight: 510; color: var(--text-faint); }
+.info-tile .v { font-size: var(--fs-sm); line-height: 1.55; color: var(--text); }
+.panel-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.strip-panel.rows .strip-next { border-top: 0; padding-top: 0; }
+@media (max-width: 1000px) { .info-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .strip-panel.rows > .pr { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 18px; }
+  .info-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- card "manchete" do bloco e explicações (escolhido em 02/11/2026) ---------- */
+.cx { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.cx-eyebrow { font-size: 13px; font-weight: 510; color: var(--text-faint); }
+.cx h2 { font-size: 34px; line-height: 1.12; letter-spacing: -0.024em; font-weight: 590; max-width: 22ch; }
+.cx h3 { font-size: 17px; font-weight: 590; letter-spacing: -0.012em; color: var(--text-strong); }
+.cx-lead { font-size: 17.5px; line-height: 1.55; color: var(--text); max-width: 54ch; }
+.cx-sec { padding: 28px 32px; border-top: 1px solid var(--line); display: grid; gap: 16px; }
+.cx-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cx-pill { font-size: 12.5px; font-weight: 510; padding: 5px 10px; border-radius: 999px; background: var(--tint); color: var(--text); }
+.cx-pill.stop { background: var(--risk-bg); color: var(--risk); } .cx-pill.go { background: var(--ok-bg); color: var(--ok); }
+.cx-headline { display: grid; gap: 6px; align-content: center; padding: 24px; border-radius: 14px; background: var(--surface-2); }
+.cx-headline.good { background: var(--ok-bg); } .cx-headline.bad { background: var(--risk-bg); }
+.cx-big { font-size: 64px; line-height: 0.95; font-weight: 590; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--text-strong); white-space: nowrap; justify-self: start; }
+.cx-headline.good .cx-big { color: var(--ok); } .cx-headline.bad .cx-big { color: var(--risk); }
+.cx-big-lab { font-size: 15px; font-weight: 510; color: var(--text-strong); }
+.cx-fromto { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.cx-fromto s { color: var(--text-faint); }
+.cx-flow { display: grid; gap: 12px; }
+.cx-flow-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+.cx-flow-lab { font-size: 13px; font-weight: 590; color: var(--text-muted); }
+.cx-flow-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cx-st { font-size: 14px; font-weight: 510; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); color: var(--text-strong); border: 1px solid var(--line); }
+.cx-st.cut { background: var(--risk-bg); color: var(--risk); border-color: transparent; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.cx-st.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.cx-st.new { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.cx-ar { color: var(--text-faint); font-size: 16px; }
+.cx-stepper { list-style: none; margin: 0; padding: 0; display: grid; }
+.cx-stepper li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 18px; }
+.cx-stepper li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--line); }
+.cx-num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--action); color: var(--action-ink); font-size: 14px; font-weight: 590; }
+.cx-stepper div { display: grid; gap: 2px; padding-top: 5px; }
+.cx-stepper strong { font-size: 15.5px; font-weight: 590; }
+.cx-stepper span { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.cx-scores { display: grid; gap: 10px; }
+.cx-score { display: grid; grid-template-columns: 64px auto 1fr; gap: 10px; align-items: center; font-size: 13.5px; justify-self: start; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; }
+.cx-score .lab { color: var(--text-muted); font-weight: 510; }
+.cx-score .dots { display: flex; gap: 4px; }
+.cx-score .dots b { width: 26px; height: 10px; border-radius: 3px; background: var(--track); }
+.cx-score.ganho .dots b.f { background: var(--ok); } .cx-score.risco .dots b.f { background: var(--risk); } .cx-score.esforco .dots b.f { background: var(--warn); }
+.cx-score .word { color: var(--text-strong); font-weight: 510; }
+.cx-feel { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--surface-2); }
+.cx-feel .k { font-size: 12.5px; font-weight: 510; color: var(--text-faint); }
+.cx-feel .v { font-size: 16px; font-weight: 510; color: var(--text-strong); line-height: 1.45; }
+.cx-feel .v.small { font-size: 14px; font-weight: 400; }
+.cxA-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 32px; padding: 32px; align-items: stretch; }
+.cxA-title { display: grid; gap: 12px; align-content: start; }
+.cxA-two { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; }
+.cxA-two > div { display: grid; gap: 16px; align-content: start; }
+.cx-why { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; background: var(--surface-2); }
+.cx-why > div { display: grid; gap: 8px; align-content: start; }
+.cx-why p { font-size: 15px; line-height: 1.6; }
+.cx-foot { padding: 20px 32px 28px; border-top: 1px solid var(--line); }
+/* tudo que tem data-explain mostra que explica: cursor de ajuda e borda pontilhada ao passar o mouse */
+[data-explain] { cursor: help; }
+.cx-st[data-explain]:hover, .cx-st[data-explain]:focus-visible { outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
+.cx-score[data-explain]:hover, .cx-score[data-explain]:focus-visible, .cx-headline [data-explain]:hover { background: var(--tint); }
+.term-card .tt-plain { font-weight: 590; color: var(--text-strong); font-size: 14px; }
+.explain-modal { border: 1px solid var(--line-strong); border-radius: 14px; padding: 0; background: var(--surface); color: var(--text); width: min(560px, calc(100vw - 32px)); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2); }
+.explain-modal::backdrop { background: rgba(0, 0, 0, 0.35); }
+.explain-modal-body { padding: 24px; display: grid; gap: 14px; }
+.explain-modal-body p { font-size: 15px; line-height: 1.65; max-width: 62ch; }
+.explain-modal-body .btn { justify-self: end; }
+@media (max-width: 900px) { .cxA-top, .cxA-two, .cx-why { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .cxA-top, .cx-sec { padding: 20px; } .cx-foot { padding: 16px 20px 20px; }
+  .cx h2 { font-size: 27px; } .cx-big { font-size: 48px; }
+  .cx-flow-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
+:root { --desk: #d9dae0; --desk-2: #c9cbd3; --bar3: rgba(246,246,248,.8); --bar3-ink: #1d1d1f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-mode="light"]) { --desk: #16171b; --desk-2: #0e0f12; --bar3: rgba(28,28,32,.8); --bar3-ink: #f2f2f4; } }
+:root[data-theme="dark"]:not([data-mode="light"]), :root[data-mode="dark"] { --desk: #16171b; --desk-2: #0e0f12; --bar3: rgba(28,28,32,.8); --bar3-ink: #f2f2f4; }
+body { padding-bottom: 96px; }
+.hero-page { display: grid; gap: 14px; padding-top: 40px; }
+.stage-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.desk3 { border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 0%, var(--desk), var(--desk-2)); }
+.menubar3 { display: flex; justify-content: flex-end; align-items: center; gap: 14px; height: 28px; padding-inline: 12px; background: var(--bar3); color: var(--bar3-ink);
+  font: 500 12.5px/1 -apple-system, BlinkMacSystemFont, var(--f-sans); font-variant-numeric: tabular-nums; }
+.menubar3 .mi { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 5px; }
+.menubar3 .ours { background: color-mix(in srgb, var(--bar3-ink) 12%, transparent); transition: background 300ms ease, color 300ms ease; }
+.menubar3 .faint { opacity: .55; }
+.menubar3 .flame3 { display: none; }
+.menubar3[data-fire="1"] .flame3, .menubar3[data-fire="2"] .flame3 { display: block; }
+.menubar3[data-fire="2"] .ours { background: #ff3b30; color: #fff; }
+.menubar3[data-fire="2"] .flame3 path { fill: #fff; }
+.stage { display: flex; justify-content: center; padding: 14px 16px 30px; min-height: 584px; }
+
+/* Popover: a cena ocupa tudo; o topo fica limpo (como o app Tempo) e os cartões são vidro por cima. */
+.pop3 { --heat: 0; --accent: #e8875f; position: relative; width: 100%; max-width: 372px; height: 540px; border-radius: 16px; overflow: hidden; isolation: isolate; color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--f-sans); -webkit-font-smoothing: antialiased; background: #0b0d14;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.45), inset 0 0 0 .5px rgba(255,255,255,.18), 0 26px 60px -14px rgba(0,0,0,.55), 0 10px 22px -10px rgba(0,0,0,.35),
+    0 0 0 calc(var(--heat) * 1.5px) rgba(255, 120, 30, calc(var(--heat) * .9)), 0 0 calc(var(--heat) * 80px) rgba(255, 80, 20, calc(var(--heat) * .55)); }
+.pop3 canvas.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.pop3 canvas.scene.px { image-rendering: pixelated; }
+.hero { position: relative; z-index: 1; height: 196px; color: var(--hero-c); padding: 12px 14px 14px 16px; display: grid; grid-template-rows: auto 1fr; text-shadow: 0 1px 14px rgba(0,0,0,.28); }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-shadow: none; }
+.seg3 { display: flex; gap: 1px; padding: 2px; border-radius: 8px; background: rgba(0,0,0,.18); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); flex: none; }
+.seg3 span { font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 6px; color: rgba(255,255,255,.72); }
+.seg3 .on { background: rgba(255,255,255,.24); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.ai-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 4px 9px 4px 8px; border-radius: 99px; background: rgba(0,0,0,.18);
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); white-space: nowrap; min-width: 0; overflow: hidden; }
+.ai-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex: none; }
+.hero-time { align-self: end; display: grid; gap: 2px; }
+.clock { font-family: var(--hero-font); font-size: 54px; line-height: 1; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.phase { font-size: 13.5px; font-weight: 500; letter-spacing: -0.006em; opacity: .9; }
+.body3 { position: relative; z-index: 1; display: grid; gap: 8px; padding: 0 10px 10px; }
+.cards3 { display: grid; gap: 8px; }
+.card3 { border-radius: 14px; padding: 7px 12px 9px; background: linear-gradient(rgba(24,6,0,calc(var(--heat) * .42)), rgba(24,6,0,calc(var(--heat) * .42))), var(--glass); backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.3), inset 0 0 0 .5px rgba(255,255,255,.1), inset 0 calc(var(--heat) * -26px) calc(var(--heat) * 30px) calc(var(--heat) * -18px) rgba(255,110,30,calc(var(--heat) * .8)); }
+.head3 { display: flex; align-items: center; gap: 7px; height: 24px; }
+.mark3 { width: 16px; height: 16px; border-radius: 4.5px; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: #fff; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25); }
+.name3 { color: var(--t1); font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
+.plan3 { font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 4px; color: var(--t2); box-shadow: inset 0 0 0 .5px var(--t3); }
+.live3 { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--accent); opacity: 0; transition: opacity 250ms ease; }
+.card3.active .live3 { opacity: 1; }
+.row3 { display: grid; grid-template-columns: 76px minmax(0, 1fr) 36px 48px; gap: 8px; align-items: center; height: 22px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.lab3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t1); }
+.val3 { text-align: right; font-weight: 500; color: var(--t2); }
+.val3[data-sev="warn"] { color: #ffb340; } .val3[data-sev="crit"] { color: #ff6961; font-weight: 600; }
+.rst3 { text-align: right; font-size: 11px; color: var(--t3); }
+.bar3 { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; position: relative; }
+.bar3 b { position: absolute; inset: 0; border-radius: 99px; transform-origin: left center; transform: scaleX(0); background-color: var(--accent);
+  background-image: linear-gradient(to bottom, rgba(255,255,255,.35), rgba(255,255,255,0) 60%); will-change: transform; }
+.foot3 { display: flex; justify-content: space-between; padding: 4px 8px 2px; font-size: 11px; color: var(--t2); background: var(--glass); border-radius: 9px; }
+.foot3 span:first-child { color: var(--t1); font-weight: 500; }
+.alert3 { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 0; opacity: 0; margin-bottom: -8px; overflow: hidden; border-radius: 11px; font-size: 12px; font-weight: 600;
+  background: linear-gradient(100deg, rgba(255,59,48,.9), rgba(255,149,0,.85)); box-shadow: inset 0 .5px 0 rgba(255,255,255,.4), 0 8px 20px -8px rgba(255,60,20,.7);
+  transform: translateY(-6px); transition: height 380ms var(--ease-out), opacity 260ms ease, transform 380ms var(--ease-out), margin 380ms var(--ease-out); }
+.pop3[data-fire="2"] .alert3, .pop3[data-fire="3"] .alert3 { height: 30px; opacity: 1; margin-bottom: 0; transform: none; }
+.pop3[data-fire="3"] .alert3 { background: rgba(72,72,78,.9); box-shadow: inset 0 .5px 0 rgba(255,255,255,.2); }
+@media (prefers-reduced-transparency: reduce) { .card3, .seg3, .ai-chip { backdrop-filter: none; -webkit-backdrop-filter: none; } .pop3 { --glass: rgba(20,22,34,.85) !important; } }
+
+.side { display: grid; gap: 12px; align-content: start; }
+.vinfo { display: grid; gap: 8px; }
+.vinfo p { max-width: 52ch; }
+.vinfo dl { margin: 6px 0 0; display: grid; gap: 10px; }
+.vinfo dt { font-size: 13px; font-weight: 510; color: var(--text-faint); }
+.vinfo dd { margin: 2px 0 0; color: var(--text); font-size: var(--fs-sm); }
+.controls3 { padding: 0; }
+.ctl { display: grid; gap: 10px; padding: 16px 20px; }
+.ctl + .ctl { border-top: 1px solid var(--line); }
+.ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ctl-head .t { font-weight: 590; color: var(--text-strong); font-size: 14px; }
+.ctl-out { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ctl-out b { color: var(--text-strong); font-weight: 590; }
+.seg.wrapseg { flex-wrap: wrap; }
+input[type="range"] { width: 100%; accent-color: var(--action); margin: 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: var(--fs-sm); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 510; color: var(--text-faint); font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+/* ---------- seletor de variantes: PICKER.md, literal ---------- */
+.proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+.proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); will-change: transform; }
+.proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+.proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out; }
+.proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+.proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+
+/* Cartões por estilo: vidro escuro no pôster, papel na aquarela, cartela com contorno na gravura, papel com sombra deslocada na risografia. */
+.pop3 { --hero-c: #fff; --t1: rgba(255,255,255,.95); --t2: rgba(255,255,255,.74); --t3: rgba(255,255,255,.5); --track: rgba(255,255,255,.2); --glass: rgba(16, 12, 30, .42); }
+.pop3[data-ink="dark"] { --hero-c: #1f1c26; }
+.pop3[data-ink="dark"] .hero { text-shadow: 0 1px 10px rgba(255,255,255,.25); }
+.pop3[data-ink="dark"] .seg3, .pop3[data-ink="dark"] .ai-chip { background: rgba(255,255,255,.38); color: #1f1c26; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.12); }
+.pop3[data-ink="dark"] .seg3 span { color: rgba(31,28,38,.7); } .pop3[data-ink="dark"] .seg3 .on { background: rgba(255,255,255,.85); color: #1f1c26; }
+.pop3[data-card="dark"] .card3 { backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.pop3[data-card="dark"] .clock { font-weight: 300; letter-spacing: 0.005em; }
+.pop3[data-card="paper"], .pop3[data-card="print"], .pop3[data-card="riso"] { --t1: #24212b; --t2: rgba(36,33,43,.72); --t3: rgba(36,33,43,.48); --track: rgba(36,33,43,.12); }
+.pop3[data-card="paper"] { --glass: rgba(250, 246, 236, .9); }
+.pop3[data-card="paper"] .card3 { backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 10px; box-shadow: 0 6px 18px -10px rgba(40,30,20,.35), inset 0 calc(var(--heat) * -26px) calc(var(--heat) * 30px) calc(var(--heat) * -18px) rgba(220,90,40,calc(var(--heat) * .5)); }
+.pop3[data-card="paper"] .clock { font-style: italic; font-weight: 300; letter-spacing: -0.03em; }
+.pop3[data-card="print"] { --glass: rgba(244, 235, 214, .95); }
+.pop3[data-card="print"] .card3 { backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(42,39,48,.85), inset 0 calc(var(--heat) * -26px) calc(var(--heat) * 30px) calc(var(--heat) * -18px) rgba(200,48,31,calc(var(--heat) * .5)); }
+.pop3[data-card="print"] .foot3 { border-radius: 2px; box-shadow: 0 0 0 1px rgba(42,39,48,.85); }
+.pop3[data-card="print"] .clock { font-weight: 500; letter-spacing: 0; }
+.pop3[data-card="print"] .bar3, .pop3[data-card="print"] .bar3 b { border-radius: 0; }
+.pop3[data-card="riso"] { --glass: #f4efe3; }
+.pop3[data-card="riso"] .card3 { backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--accent), 3px 3px 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+.pop3[data-card="riso"] .foot3 { box-shadow: 0 0 0 1.5px var(--accent); border-radius: 4px; }
+.pop3[data-card="riso"] .clock { font-weight: 400; letter-spacing: -0.02em; font-size: 48px; }
+.pop3[data-card="riso"] .bar3 b { background-image: radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.4px); background-size: 4px 4px; }
+
+/* Só pixel art: relógio e nomes em fonte de pixel, cantos retos, barras em blocos. */
+.pop3 .clock { font-family: 'Pixelify Sans', 'Silkscreen', monospace !important; font-style: normal !important; font-weight: 500 !important; font-size: 50px !important; letter-spacing: 0 !important; }
+.pop3 .phase, .pop3 .name3 { font-family: 'Pixelify Sans', monospace; font-weight: 500; letter-spacing: .01em; }
+.pop3 .card3, .pop3 .foot3, .pop3 .seg3, .pop3 .ai-chip, .pop3 .alert3, .pop3 .seg3 span, .pop3 .mark3, .pop3 .plan3 { border-radius: 2px !important; }
+.pop3 .bar3 { height: 7px; border-radius: 0; } .pop3 .bar3 b { border-radius: 0; background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(0,0,0,.2) 5px 6px) !important; background-size: auto !important; }
+.pop3 { border-radius: 10px; }
+
+.hero { height: 236px; }
+.pop3 { height: 560px; }
+.stage { min-height: 604px; }
+</style>
+<header class="appbar"><div class="inner">
+  <span class="name">OpenUsage · Tema Baturité</span>
+  <div class="seg" role="group" aria-label="Tema da página">
+    <button type="button" data-mode-choice="sistema" aria-pressed="true">Sistema</button>
+    <button type="button" data-mode-choice="light" aria-pressed="false">Claro</button>
+    <button type="button" data-mode-choice="dark" aria-pressed="false">Escuro</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero-page">
+    <span class="eyebrow">OpenUsage · temas · rodada 6 · Baturité</span>
+    <h1>Baturité em pixel art</h1>
+    <p class="lead">Um cenário só, tirado das fotos: a serra com a capelinha no alto, o Mosteiro de pedra com janelas azuis e palmeiras-imperiais, a cachoeira, as casas subindo a encosta, a cidade de telhados laranja, a Matriz amarela, a praça e a estação com a locomotiva. Tudo que muda acontece dentro dele. Troque o estilo no painel ao lado, em Estilo.</p>
+  </div>
+
+  <section class="stage-grid" aria-label="Direção em teste">
+    <div class="desk3">
+      <div class="menubar3" id="mb3" data-fire="0">
+        <span class="mi faint" aria-hidden="true"><svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 9 Q7.5 -2 14 9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9 Q7.5 3.5 10.5 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <span class="mi ours"><svg class="flame3" width="9" height="12" viewBox="0 0 9 12" aria-hidden="true"><path d="M4.5 0 C5.5 3 8.5 4 8.5 7.6 A4 4 0 0 1 .5 7.6 C.5 5.5 2 4.6 2.4 3 C3.4 4.4 3.6 5.2 3.6 6 C4.6 4.8 4.8 2.6 4.5 0Z" fill="#ff7a1a"/></svg><span id="mb3-pct">62%</span></span>
+        <span>Sex</span>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+
+    <div class="side">
+      <div class="card vinfo">
+        <span class="label">Estilo</span>
+        <h2 id="v-name">Pôster</h2>
+        <p id="v-axis" class="muted"></p>
+        <dl>
+          <div><dt>Escolha se</dt><dd id="v-pick"></dd></div>
+          <div><dt>Custo</dt><dd id="v-cost"></dd></div>
+        </dl>
+      </div>
+      <div class="card controls3">
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Estilo</span></div>
+          <div class="seg" role="group" aria-label="Estilo" id="seg-variant"><button type="button" data-i="0" aria-pressed="true">Pôster</button><button type="button" data-i="1" aria-pressed="false">Xilogravura</button></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Hora</span><span class="ctl-out" id="out-hour3"></span></div>
+          <div id="ctl-hour-presets"></div>
+          <input type="range" id="in-hour3" min="0" max="23.75" step="0.05" value="17.6" aria-label="Hora do dia">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Uso da IA ativa</span><span class="ctl-out" id="out-usage3"></span></div>
+          <div id="ctl-usage-presets"></div>
+          <input type="range" id="in-usage3" min="0" max="100" step="1" value="62" aria-label="Uso em porcentagem">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">IA que você está usando</span></div>
+          <div id="ctl-ai"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Data</span></div>
+          <div id="ctl-day"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Estação</span></div>
+          <div id="ctl-season"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="compare">
+    <div class="section-head"><h2>O que muda no cenário</h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>O quê</th><th>Como aparece em Baturité</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Hora</strong></td><td>A luz muda a cor de tudo; o sol e a lua cruzam o céu. À noite acendem as janelas das casas, do Mosteiro e a capelinha, e a Matriz fica iluminada.</td></tr>
+        <tr><td><strong>Manhã</strong></td><td>Neblina atravessa a serra.</td></tr>
+        <tr><td><strong>Estação</strong></td><td>Chuvosa: serra toda verde e céu nublado. Seca: a parte de baixo da encosta fica marrom e cinza, como na foto de cima, e o céu limpa.</td></tr>
+        <tr><td><strong>Uso alto</strong></td><td>Queimada na encosta. Em 80% começa um foco pequeno; em 95% o fogo corre na encosta, a mata vira carvão e a fumaça cobre o céu. Em 100% o fogo apaga e fica a encosta queimada e a fumaça.</td></tr>
+        <tr><td><strong>Datas</strong></td><td>São João: bandeirinhas na praça, fogueira e balões. Natal: luzes na Matriz e estrela na serra. Sexta à noite: varal de luzes na praça.</td></tr>
+        <tr><td><strong>IA ativa</strong></td><td>A cor da bandeira no mastro da praça e o tom da luz da Matriz à noite, além das barras.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">Pôster</button>
+  <button class="proto-picker-item">Xilogravura</button>
+</nav>
+<script>
+// artifact-powered · comportamento comum. Cole dentro do <script> da página e chame bindThemeSelector() no início.
+
+// Seletor de tema: markup esperado
+// <div class="seg" role="group" aria-label="Tema">
+//   <button type="button" data-mode-choice="sistema" aria-pressed="true">Sistema</button>
+//   <button type="button" data-mode-choice="light" aria-pressed="false">Claro</button>
+//   <button type="button" data-mode-choice="dark" aria-pressed="false">Escuro</button>
+// </div>
+const THEME_STORAGE_KEY = 'artifact-tema';
+
+function applyThemeMode(mode) {
+  if (mode === 'light' || mode === 'dark') document.documentElement.dataset.mode = mode;
+  else delete document.documentElement.dataset.mode;
+  document.querySelectorAll('[data-mode-choice]').forEach((button) =>
+    button.setAttribute('aria-pressed', String(button.dataset.modeChoice === (mode || 'sistema'))));
+}
+
+function bindThemeSelector() {
+  let savedMode = 'sistema';
+  try { savedMode = localStorage.getItem(THEME_STORAGE_KEY) || 'sistema'; } catch (error) { /* storage blocked: follow the system */ }
+  applyThemeMode(savedMode);
+  document.querySelectorAll('[data-mode-choice]').forEach((button) => button.addEventListener('click', () => {
+    applyThemeMode(button.dataset.modeChoice);
+    try { localStorage.setItem(THEME_STORAGE_KEY, button.dataset.modeChoice); } catch (error) { /* storage blocked: choice lasts this visit */ }
+  }));
+}
+
+// Copiar texto: o viewer pode recusar a área de transferência; a alternativa seleciona o texto para Cmd+C.
+function copyTextOrSelect(text, fallbackElement, showMessage) {
+  navigator.clipboard.writeText(text)
+    .then(() => showMessage('Copiado. Cole no chat.'))
+    .catch(() => {
+      const range = document.createRange();
+      range.selectNodeContents(fallbackElement);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      showMessage('Texto selecionado: use Cmd+C.');
+    });
+}
+
+// Opção desmarcável: um radio nativo não desmarca com um segundo clique. Guarda o estado antes do clique e limpa
+// quando a opção já estava marcada; espaço numa opção marcada também limpa. onCleared(input) atualiza respostas e progresso.
+function bindUncheckableRadios(container, onCleared) {
+  container.addEventListener('pointerdown', (event) => {
+    const option = event.target.closest('.opt');
+    if (option) option.dataset.wasChecked = String(option.querySelector('input').checked);
+  });
+  container.addEventListener('click', (event) => {
+    if (event.target.type !== 'radio') return;
+    const option = event.target.closest('.opt');
+    if (option?.dataset.wasChecked === 'true') { event.target.checked = false; onCleared(event.target); }
+    if (option) delete option.dataset.wasChecked;
+  });
+  container.addEventListener('keydown', (event) => {
+    if (event.key !== ' ' || event.target.type !== 'radio' || !event.target.checked) return;
+    event.preventDefault();
+    event.target.checked = false;
+    onCleared(event.target);
+  });
+}
+
+// Navegação por setas num passo a passo; ignora quando o foco está num campo ou há tecla modificadora.
+function bindArrowNavigation(goToPrevious, goToNext) {
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const tag = event.target.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || event.target.isContentEditable) return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); goToNext(); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); goToPrevious(); }
+  });
+}
+
+// Entrada de um passo: desliza pelo lado de onde se veio; com movimento reduzido, só aparece.
+function animateStepEntry(element, direction) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = reduceMotion || !direction ? { opacity: 0 } : { opacity: 0, transform: `translateX(${direction * 28}px)` };
+  element.animate([from, { opacity: 1, transform: 'translateX(0)' }], { duration: reduceMotion ? 120 : 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+}
+
+// Leitura e escrita segura no navegador: a página funciona mesmo sem storage.
+function readStoredJson(key, fallbackValue) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallbackValue; } catch (error) { return fallbackValue; }
+}
+
+function writeStoredJson(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* storage blocked: value lives in the page only */ }
+}
+
+// Faixa: um botão por etapa em <ol> dentro de .strip; o painel é desenhado por renderPanel(step).
+// Markup esperado: <nav class="strip" style="--steps: 8"><ol></ol></nav> e um <div id="..."> para o painel.
+// steps: [{ n, short, stop }]; stop = a corrente para nessa etapa (ponto vermelho).
+// A etapa escolhida fica no # da URL (#b3); ← → trocam de etapa quando o foco não está num campo.
+function bindStrip(stripElement, panelElement, steps, renderPanel, onSelect = () => {}) {
+  let selected = steps[0].n;
+  const readStepFromHash = () => {
+    const match = /^#b(\d+)$/.exec(location.hash);
+    const wanted = match ? Number(match[1]) : null;
+    return steps.some((step) => step.n === wanted) ? wanted : steps[0].n;
+  };
+  const select = (number, focusButton) => {
+    selected = number;
+    stripElement.querySelectorAll('button[data-step]').forEach((button) =>
+      button.setAttribute('aria-current', String(Number(button.dataset.step) === number)));
+    const step = steps.find((candidate) => candidate.n === number);
+    panelElement.innerHTML = renderPanel(step);
+    onSelect(step);
+    try { if (location.hash !== `#b${number}`) history.replaceState(null, '', `#b${number}`); } catch (error) { /* sandboxed history: the step lasts this visit */ }
+    if (focusButton) stripElement.querySelector(`button[data-step="${number}"]`)?.focus();
+  };
+  stripElement.querySelector('ol').innerHTML = steps.map((step) =>
+    `<li><button type="button" data-step="${step.n}" aria-current="false"><span class="dot${step.stop ? ' stop' : ''}">${step.n}</span><span class="rl">${step.short}</span></button></li>`).join('');
+  stripElement.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-step]');
+    if (button) select(Number(button.dataset.step), false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const position = steps.findIndex((step) => step.n === selected);
+    if (event.key === 'ArrowRight' && position < steps.length - 1) select(steps[position + 1].n, true);
+    if (event.key === 'ArrowLeft' && position > 0) select(steps[position - 1].n, true);
+  });
+  panelElement.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-go-step]');
+    if (!link) return;
+    select(Number(link.dataset.goStep), false);
+    stripElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  window.addEventListener('hashchange', () => select(readStepFromHash(), false));
+  select(readStepFromHash(), false);
+  return { select };
+}
+
+// Mapa vivo: acende no mapa grande (SVG com .node[data-zone]) as peças que a etapa toca e apaga o resto.
+// Use como onSelect do bindStrip: (step) => lightMapZones(mapa, step.zones).
+function lightMapZones(mapElement, zones) {
+  mapElement.setAttribute('data-lit', '');
+  mapElement.querySelectorAll('.node[data-zone]').forEach((node) => node.classList.toggle('lit', zones.includes(node.dataset.zone)));
+}
+
+// Fim do painel da faixa: anterior e próximo com o título do vizinho (botões com data-go-step, tratados por bindStrip).
+function renderStripNeighbors(steps, current, describe) {
+  const position = steps.findIndex((step) => step.n === current.n);
+  const previous = steps[position - 1];
+  const next = steps[position + 1];
+  const link = (step, direction, className) => step
+    ? `<button type="button" class="${className}" data-go-step="${step.n}"><span class="dir">${direction}</span><span class="ttl">${describe(step)}</span></button>` : '';
+  return `<nav class="strip-next" aria-label="Etapa vizinha">${link(previous, '← anterior', 'prev')}${link(next, 'próximo →', 'next')}</nav>`;
+}
+
+// Termos com dica (.term): marca a primeira ocorrência de cada termo do glossário num HTML já escapado.
+// glossary: { 'staleTime': 'frase' } ou { 'staleTime': { tip: 'frase', where: 'udois-web · FooterTemplatePage.tsx' } }
+// Use em todo texto montado por JS (painel da faixa, fichas): o termo técnico nunca aparece sem a dica.
+function markTerms(escapedHtml, glossary, alreadyMarked = new Set()) {
+  return Object.entries(glossary).reduce((html, [term, tip]) => {
+    if (alreadyMarked.has(term)) return html;
+    const escapedTerm = term.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const position = html.search(new RegExp(`(?<![\\w-])${escapedTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])(?![^<]*>)`));
+    if (position < 0) return html;
+    alreadyMarked.add(term);
+    const safeTip = (typeof tip === 'string' ? tip : tip.tip).replace(/"/g, '&quot;');
+    const safeKey = term.replace(/"/g, '&quot;');
+    return `${html.slice(0, position)}<span class="term" tabindex="0" data-term="${safeKey}" data-tip="${safeTip}">${escapedTerm}</span>${html.slice(position + escapedTerm.length)}`;
+  }, escapedHtml);
+}
+
+// Dica em cartão: um cartão flutuante por página, aberto ao passar o mouse, focar ou tocar num .term.
+// Mostra o termo, a frase, onde vive e as etapas em que aparece (termSteps[term] = [números]); clicar numa etapa chama openStep.
+function bindTermCards(glossary, termSteps, describeStep, openStep) {
+  document.documentElement.classList.add('term-cards');
+  const card = document.createElement('div');
+  card.className = 'term-card';
+  card.setAttribute('role', 'tooltip');
+  document.body.appendChild(card);
+  let closeTimer = null;
+  let openTerm = null;
+  const escapeText = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const close = () => { card.removeAttribute('data-open'); openTerm = null; };
+  const scheduleClose = () => { clearTimeout(closeTimer); closeTimer = setTimeout(close, 160); };
+  const place = (target) => {
+    const box = target.getBoundingClientRect();
+    const width = card.offsetWidth;
+    const left = Math.min(Math.max(16, box.left), window.innerWidth - width - 16);
+    const below = box.bottom + 8;
+    const top = below + card.offsetHeight > window.innerHeight - 16 ? box.top - card.offsetHeight - 8 : below;
+    card.style.left = `${left}px`;
+    card.style.top = `${Math.max(16, top)}px`;
+  };
+  const open = (target) => {
+    clearTimeout(closeTimer);
+    const key = target.dataset.term;
+    const entry = glossary[key];
+    if (!entry) return;
+    const tip = typeof entry === 'string' ? entry : entry.tip;
+    const where = typeof entry === 'string' ? '' : entry.where;
+    const steps = termSteps[key] || [];
+    card.innerHTML = `<span class="tt">${escapeText(key)}</span><span>${escapeText(tip)}</span>${where ? `<span class="tw">${escapeText(where)}</span>` : ''}`
+      + (steps.length ? `<div class="tb">Aparece em ${steps.map((n) => `<button type="button" data-card-step="${n}">${escapeText(describeStep(n))}</button>`).join('')}</div>` : '');
+    openTerm = target;
+    place(target);
+    card.setAttribute('data-open', '');
+  };
+  document.addEventListener('mouseover', (event) => { const term = event.target.closest('.term[data-term]'); if (term) open(term); });
+  document.addEventListener('mouseout', (event) => { if (event.target.closest('.term[data-term]')) scheduleClose(); });
+  document.addEventListener('focusin', (event) => { const term = event.target.closest('.term[data-term]'); if (term) open(term); });
+  document.addEventListener('focusout', (event) => { if (event.target.closest('.term[data-term]') && !card.contains(event.relatedTarget)) scheduleClose(); });
+  document.addEventListener('click', (event) => {
+    const term = event.target.closest('.term[data-term]');
+    // A primeira etapa do toque já abre pelo focusin; clicar no termo só reabre, nunca fecha (fecha fora do cartão ou com Esc).
+    if (term) { open(term); return; }
+    if (!card.contains(event.target)) close();
+  });
+  card.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+  card.addEventListener('mouseleave', scheduleClose);
+  card.addEventListener('click', (event) => {
+    const stepButton = event.target.closest('[data-card-step]');
+    if (!stepButton) return;
+    close();
+    openStep(Number(stepButton.dataset.cardStep));
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  window.addEventListener('scroll', () => { if (openTerm) place(openTerm); }, { passive: true });
+}
+
+// Mini-mapa: pathNodes = [{ zone: 'cf', name: 'Cloudflare', problem? }] na ordem do caminho do mapa grande;
+// litZones = as zonas que a etapa toca. Devolve HTML para o painel da faixa.
+function renderMiniMap(pathNodes, litZones, caption = 'Onde mexe') {
+  const pieces = pathNodes.map((node) => {
+    const lit = litZones.includes(node.zone);
+    return `<li><span class="pc${lit ? ' on' : ''}${lit && node.problem ? ' problem' : ''}">${node.name}</span></li>`;
+  }).join('');
+  return `<div class="minimap"><span class="label">${caption}</span><ol aria-label="${caption}: ${pathNodes.filter((node) => litZones.includes(node.zone)).map((node) => node.name).join(', ')}">${pieces}</ol></div>`;
+}
+
+// Explicação em tudo que é visual: qualquer elemento com data-explain (e data-explain-title opcional)
+// abre um cartão ao passar o mouse, focar ou tocar. Texto acima de EXPLAIN_MODAL_CHARS mostra só o começo
+// no cartão e abre inteiro num modal ao clicar. Ele pediu em 02/11/2026: "tudo tem que ser bem explicado".
+const EXPLAIN_MODAL_CHARS = 240;
+function bindExplainers() {
+  const card = document.createElement('div');
+  card.className = 'term-card';
+  card.setAttribute('role', 'tooltip');
+  document.body.appendChild(card);
+  const modal = document.createElement('dialog');
+  modal.className = 'explain-modal';
+  document.body.appendChild(modal);
+  let closeTimer = null;
+  const escapeText = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const titleOf = (target) => target.dataset.explainTitle || target.textContent.trim();
+  const close = () => card.removeAttribute('data-open');
+  const scheduleClose = () => { clearTimeout(closeTimer); closeTimer = setTimeout(close, 140); };
+  const place = (target) => {
+    const box = target.getBoundingClientRect();
+    const left = Math.min(Math.max(16, box.left), window.innerWidth - card.offsetWidth - 16);
+    const below = box.bottom + 8;
+    const top = below + card.offsetHeight > window.innerHeight - 16 ? box.top - card.offsetHeight - 8 : below;
+    card.style.left = `${left}px`;
+    card.style.top = `${Math.max(16, top)}px`;
+  };
+  const openCard = (target) => {
+    clearTimeout(closeTimer);
+    const text = target.dataset.explain;
+    const isLong = text.length > EXPLAIN_MODAL_CHARS;
+    const shown = isLong ? `${text.slice(0, EXPLAIN_MODAL_CHARS).replace(/\s+\S*$/, '')}…` : text;
+    card.innerHTML = `<span class="tt-plain">${escapeText(titleOf(target))}</span><span>${escapeText(shown)}</span>${isLong ? '<span class="tw">Clique para ler tudo.</span>' : ''}`;
+    place(target);
+    card.setAttribute('data-open', '');
+  };
+  const openModal = (target) => {
+    close();
+    modal.innerHTML = `<div class="explain-modal-body"><h3>${escapeText(titleOf(target))}</h3><p>${escapeText(target.dataset.explain)}</p><button type="button" class="btn" data-close-explain>Fechar</button></div>`;
+    try { modal.showModal(); } catch (error) { modal.setAttribute('open', ''); }
+  };
+  document.addEventListener('mouseover', (event) => { const target = event.target.closest('[data-explain]'); if (target) openCard(target); });
+  document.addEventListener('mouseout', (event) => { if (event.target.closest('[data-explain]')) scheduleClose(); });
+  document.addEventListener('focusin', (event) => { const target = event.target.closest('[data-explain]'); if (target) openCard(target); });
+  document.addEventListener('focusout', (event) => { if (event.target.closest('[data-explain]')) scheduleClose(); });
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-explain]');
+    if (target) {
+      if (target.dataset.explain.length > EXPLAIN_MODAL_CHARS) openModal(target); else openCard(target);
+      return;
+    }
+    if (!card.contains(event.target) && !event.target.closest('.term[data-term]')) close();
+  });
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal || event.target.closest('[data-close-explain]')) { modal.close?.(); modal.removeAttribute('open'); }
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+}
+
+// ---------- kit de ilustração 2D: cor, ruído, papel, silhuetas, astros, enfeites ----------
+const PI = Math.PI; const TAU = PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (k) => k * k * (3 - 2 * k);
+const hexC = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mixC = (a, b, k) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k);
+const css = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
+const lumC = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+const desat = (c, k) => { const l = lumC(c) * 255; return mixC(c, [l * 0.95, l * 0.95, l], k); };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function vnoise(x, y = 0) {
+  const h = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const xi = Math.floor(x); const yi = Math.floor(y); const xf = x - xi; const yf = y - yi; const u = smooth(xf); const v = smooth(yf);
+  return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v);
+}
+// Pixel art de verdade: cada pixel vai para a cor mais próxima da paleta da cena, sem tons intermediários de borda.
+function quantizeToPalette(ctx, W, H, palette) {
+  const img = ctx.getImageData(0, 0, W, H); const d = img.data; const cache = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    const key = (d[i] >> 2) << 12 | (d[i + 1] >> 2) << 6 | (d[i + 2] >> 2);
+    let best = cache.get(key);
+    if (!best) { let bd = Infinity; for (const c of palette) { const dr = d[i] - c[0]; const dg = d[i + 1] - c[1]; const db = d[i + 2] - c[2]; const dist = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (dist < bd) { bd = dist; best = c; } } cache.set(key, best); }
+    d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2];
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const fbm1 = (x, y = 0) => vnoise(x, y) * 0.55 + vnoise(x * 2.1, y * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3) * 0.15;
+
+// Paleta por hora: chaves [hora, {nome: '#hex'}] interpoladas; depois graduada pela cor da IA e pelo cinza do esgotado.
+function paletteAt(keys, hour, S, gradeK = 0.14) {
+  let a = keys[0]; let b = keys[keys.length - 1];
+  for (let i = 0; i < keys.length - 1; i++) if (hour >= keys[i][0] && hour <= keys[i + 1][0]) { a = keys[i]; b = keys[i + 1]; break; }
+  const k = b[0] === a[0] ? 0 : smooth((hour - a[0]) / (b[0] - a[0]));
+  const out = {};
+  for (const name of Object.keys(a[1])) {
+    let c = mixC(hexC(a[1][name]), hexC(b[1][name]), k);
+    if (gradeK > 0 && name !== 'paper' && name !== 'ink') c = mixC(c, mixC(c, S.accent, 0.5), gradeK);
+    if (S.ash > 0) c = desat(c, S.ash * 0.85);
+    out[name] = c;
+  }
+  return out;
+}
+const sunArc = (hour) => (hour - 6) / 12;
+const moonArc = (hour) => ((hour + 6) % 24) / 12;
+const nightness = (hour) => clamp((0.08 - Math.sin(PI * (hour - 6) / 12)) / 0.3, 0, 1);
+
+// Textura de papel: grão fino + fibras, gerada uma vez.
+let paperTex = null;
+function paperTexture() {
+  if (paperTex) return paperTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const img = x.createImageData(256, 256); const r = rng(9);
+  for (let i = 0; i < 256 * 256; i++) { const v = 128 + (r() - 0.5) * 70 + (vnoise((i % 256) / 3, Math.floor(i / 256) / 40) - 0.5) * 40; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+  x.putImageData(img, 0, 0); paperTex = c; return c;
+}
+function grain(ctx, w, h, alpha, mode = 'overlay') {
+  if (ctx.getTransform().a < 0.5) return;
+  const pat = ctx.createPattern(paperTexture(), 'repeat'); ctx.save(); ctx.globalCompositeOperation = mode; ctx.globalAlpha = alpha; ctx.fillStyle = pat; ctx.fillRect(0, 0, w, h); ctx.restore();
+}
+// Montanhas angulosas: o mais alto de alguns picos em forma de cunha, com um leve tremor.
+function peaksFn(seed, count, w, base, amp, slope) {
+  const r = rng(seed); const peaks = Array.from({ length: count }, () => ({ x: r() * w, h: amp * (0.45 + r() * 0.55), s: slope * (0.7 + r() * 0.6) }));
+  return (x) => base - Math.max(0, ...peaks.map((p) => p.h - Math.abs(x - p.x) * p.s)) - (vnoise(x / 9 + seed) - 0.5) * 3;
+}
+const hillFn = (seed, base, amp, f) => (x) => base - (0.5 + 0.5 * Math.sin(x / 372 * TAU * f + seed)) * amp - (vnoise(x / 30, seed) - 0.5) * amp * 0.4;
+function fillProfile(ctx, w, h, fn, color, step = 2) { ctx.beginPath(); ctx.moveTo(-2, h + 2); for (let x = -2; x <= w + 2; x += step) ctx.lineTo(x, fn(x)); ctx.lineTo(w + 2, h + 2); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); }
+function pine(ctx, x, base, hgt, color) {
+  const wdt = hgt * 0.34; ctx.beginPath(); ctx.moveTo(x, base - hgt);
+  for (let i = 1; i <= 4; i++) { const y = base - hgt + (hgt * 0.92 * i) / 4; const ww = wdt * (0.35 + 0.65 * i / 4); ctx.lineTo(x + ww, y); ctx.lineTo(x + ww * 0.45, y - hgt * 0.04); }
+  ctx.lineTo(x + wdt * 0.12, base); ctx.lineTo(x - wdt * 0.12, base);
+  for (let i = 4; i >= 1; i--) { const y = base - hgt + (hgt * 0.92 * i) / 4; const ww = wdt * (0.35 + 0.65 * i / 4); ctx.lineTo(x - ww * 0.45, y - hgt * 0.04); ctx.lineTo(x - ww, y); }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
+function forest(ctx, seed, w, baseFn, hMin, hMax, gap, color) { const r = rng(seed); for (let x = -6; x < w + 8; x += gap * (0.6 + r() * 0.8)) pine(ctx, x, baseFn(x) + 2, hMin + r() * (hMax - hMin), color); }
+function disc(ctx, x, y, r, color) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = color; ctx.fill(); }
+function stars(ctx, w, hMax, t, alpha, color, seed = 3, n = 46) { if (alpha <= 0.02) return; const r = rng(seed); for (let i = 0; i < n; i++) { const x = r() * w; const y = r() * hMax; const s = 0.6 + r() * 1.1; const tw = 0.55 + 0.45 * Math.sin(t * (0.6 + r()) + i); disc(ctx, x, y, s, css(color, alpha * tw)); } }
+
+// Enfeites do dia, em forma chapada para combinar com qualquer estilo.
+function ornament(ctx, w, h, t, day, colors) {
+  if (day === 'natal') { const r = rng(41); for (let i = 0; i < 80; i++) { const sp = 6 + r() * 14; const y = ((r() * h + t * sp) % (h + 10)) - 5; const x = r() * w + Math.sin(t * 0.7 + i) * 5; disc(ctx, x, y, 0.9 + r() * 1.8, css([255, 255, 255], 0.75 + r() * 0.25)); } }
+  if (day === 'sexta') { const r = rng(42); for (let i = 0; i < 40; i++) { const y = ((r() * h + t * (14 + r() * 16)) % (h + 12)) - 6; const x = r() * w + Math.sin(t + i) * 8; ctx.save(); ctx.translate(x, y); ctx.rotate(t * (0.8 + r() * 2) + i); ctx.scale(1, Math.cos(t * 2.4 + i)); ctx.fillStyle = css(colors[i % colors.length], 0.92); ctx.fillRect(-3.5, -1.8, 7, 3.6); ctx.restore(); } }
+  if (day === 'halloween') { const r = rng(43); for (let i = 0; i < 5; i++) { const x = ((r() * w + t * (10 + r() * 12)) % (w + 40)) - 20; const y = 30 + r() * 120 + Math.sin(t * 1.5 + i) * 6; const s = 6 + r() * 5; const f = Math.sin(t * 10 + i) * s * 0.55; ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * 0.4, y + s * 0.1, x, y + s * 0.3); ctx.quadraticCurveTo(x + s * 0.4, y + s * 0.1, x + s, y - f); ctx.quadraticCurveTo(x, y, x - s, y - f); ctx.fillStyle = css(colors[0], 0.95); ctx.fill(); } }
+}
+
+// Chamas chapadas: línguas em gota que se sobrepõem, em camadas (escura atrás, clara na frente). curl dobra a ponta (gravura japonesa).
+function flatFlames(ctx, w, h, t, heat, colors, opts = {}) {
+  if (heat <= 0.01) return;
+  const n = opts.count || 13; const curl = opts.curl || 0; const ink = opts.ink;
+  const reachAll = h * (0.07 + heat * 0.64);
+  colors.forEach((color, layer) => {
+    const k = 1 - layer * 0.24; const spacing = (w + 40) / n;
+    const baseY = h + 2;
+    ctx.fillStyle = css(color);
+    ctx.fillRect(-4, baseY - reachAll * k * 0.22, w + 8, reachAll * k * 0.22 + 4);
+    for (let i = 0; i <= n; i++) {
+      const cx = -20 + i * spacing + (layer % 2) * spacing * 0.5;
+      const ht = reachAll * k * (0.45 + 0.55 * vnoise(i * 1.9 + layer * 7, t * 1.3)) * (0.85 + 0.15 * Math.sin(t * 5 + i * 2 + layer));
+      const wd = spacing * (1.9 - layer * 0.25);
+      const sway = Math.sin(t * 2.2 + i * 1.4 + layer) * wd * 0.22;
+      const tx = cx + sway; const ty = baseY - ht;
+      ctx.beginPath(); ctx.moveTo(cx - wd / 2, baseY);
+      ctx.bezierCurveTo(cx - wd / 2, baseY - ht * 0.5, tx - wd * 0.12, ty + ht * 0.28, tx, ty);
+      if (curl) { const d = i % 2 ? 1 : -1; ctx.quadraticCurveTo(tx + d * wd * 0.28, ty - 2, tx + d * wd * 0.22, ty + ht * 0.08); ctx.quadraticCurveTo(tx + d * wd * 0.1, ty + ht * 0.12, tx + wd * 0.12, ty + ht * 0.3); }
+      ctx.bezierCurveTo(tx + wd * 0.16, ty + ht * 0.3, cx + wd / 2, baseY - ht * 0.45, cx + wd / 2, baseY);
+      ctx.closePath(); ctx.fill();
+      if (ink && layer === 0) { ctx.lineWidth = 1.1; ctx.strokeStyle = css(ink, 0.8); ctx.stroke(); }
+    }
+  });
+}
+function smokePuffs(ctx, w, h, t, amount, color, alpha) {
+  if (amount <= 0.01) return;
+  const r = rng(17);
+  for (let i = 0; i < 9; i++) { const x0 = r() * w; const sp = 0.05 + r() * 0.05; const k = ((t * sp + r()) % 1); const y = h * (0.7 - k * 0.85); const rad = 14 + k * 34;
+    disc(ctx, x0 + Math.sin(t * 0.5 + i) * 14, y, rad, css(color, alpha * amount * Math.sin(PI * k))); }
+}
+function emberDots(ctx, w, h, t, amount, color) {
+  if (amount <= 0.01) return;
+  const r = rng(23); const n = Math.round(40 * amount);
+  for (let i = 0; i < n; i++) { const k = (t * (0.12 + r() * 0.18) + r()) % 1; const x = r() * w + Math.sin(t * 2 + i) * 14; const y = h - k * h * 0.9; disc(ctx, x, y, 0.8 + r() * 1.4, css(color, (1 - k) * (0.5 + 0.5 * Math.sin(t * 11 + i)))); }
+}
+
+// ---------- Baturité em pixel art: a serra, o Mosteiro, a Matriz e a cidade, num só cenário ----------
+// Tudo que muda (hora, estação, data, IA, queimada) acontece dentro da paisagem, não numa camada por cima.
+
+// Cores de base, à luz do meio-dia; a luz da hora multiplica cada uma.
+const BASE = {
+  far: '#7d9a8f', g1: '#1f4d2c', g2: '#2f6b3a', g3: '#4f8f45', g4: '#7cb35a',
+  d1: '#5e5345', d2: '#8a7a62', d3: '#ad9a78', d4: '#c9b48c',
+  rock: '#8c8c86', rockL: '#b9b8ae', water: '#e9f3f6',
+  roof1: '#a9472c', roof2: '#c8643c', roof3: '#e08a58', wall: '#efe6d6', wallP: '#e9a7a0', wallY: '#efcf6a', street: '#b9ad9c', plaza: '#d8d0bf', grass: '#5f9a48',
+  churchY: '#f0bf33', churchYd: '#c8941f', churchW: '#fbf5e6', glass: '#4a3a30',
+  stone: '#b39674', stoneD: '#8c7357', blue: '#5b9fd6', roofM: '#9a4b35', palm: '#4c7a3a', trunk: '#8f8a7c',
+  coral: '#e2786a', coralD: '#b85a50', loco: '#22252b', locoR: '#a33a2e',
+  charred: '#2a2421', ash: '#6f6a66', burnt: '#4a3c33',
+};
+// Luz por hora: multiplicador de cor e cor do céu (topo, horizonte).
+const LIGHT_KEYS = [
+  [0, [0.3, 0.35, 0.58], '#0b1330', '#22305a'], [5, [0.34, 0.37, 0.6], '#111a3c', '#3a3a68'],
+  [6.3, [0.95, 0.78, 0.74], '#6d7fb8', '#f6c09a'], [8.5, [1.02, 0.97, 0.9], '#6aaee0', '#dceff3'],
+  [15.5, [1.02, 0.99, 0.94], '#5ea6dc', '#e3efe8'], [17.6, [1.1, 0.84, 0.62], '#e88f5c', '#fcd9a0'],
+  [18.9, [0.74, 0.56, 0.7], '#463a78', '#e1806c'], [20.3, [0.32, 0.36, 0.6], '#101838', '#2c2f5c'], [24, [0.3, 0.35, 0.58], '#0b1330', '#22305a'],
+];
+function lightAt(hour) {
+  for (let i = 0; i < LIGHT_KEYS.length - 1; i++) {
+    const a = LIGHT_KEYS[i]; const b = LIGHT_KEYS[i + 1];
+    if (hour >= a[0] && hour <= b[0]) { const k = smooth((hour - a[0]) / (b[0] - a[0])); return { mul: mixC(a[1], b[1], k), top: mixC(hexC(a[2]), hexC(b[2]), k), hor: mixC(hexC(a[3]), hexC(b[3]), k) }; }
+  }
+  return { mul: LIGHT_KEYS[0][1], top: hexC(LIGHT_KEYS[0][2]), hor: hexC(LIGHT_KEYS[0][3]) };
+}
+
+// Geometria do lugar (em pontos lógicos de 372×540).
+const RIDGE = (x) => 100 - 24 * Math.exp(-(((x - 255) / 115) ** 2)) - 16 * Math.exp(-(((x - 80) / 70) ** 2)) - (vnoise(x / 14, 3) - 0.5) * 6;
+const FAR_RIDGE = (x) => 86 - 10 * Math.sin(x / 60 + 1) - (vnoise(x / 20, 9) - 0.5) * 5;
+const SERRA_BASE = 178;
+const DRY_LINE = (x) => 146 + Math.sin(x / 40) * 6;
+const CROWNS = (() => { const r = rng(12); const out = []; for (let i = 0; i < 900; i++) { const x = r() * 380 - 4; const top = RIDGE(x) + 3; const y = top + r() * (SERRA_BASE - top); out.push({ x, y, s: 3.2 + r() * 4.2, c: r(), p: r() }); } return out.sort((a, b) => a.y - b.y); })();
+const SLOPE_HOUSES = (() => { const r = rng(21); return Array.from({ length: 30 }, () => { const x = 8 + r() * 356; return { x, y: 158 + r() * 18, w: 6 + r() * 4, c: Math.floor(r() * 4), lit: r() }; }); })();
+const ROOFS = (() => { const r = rng(33); const out = []; for (let row = 0; row < 11; row++) { const y = 176 + row * row * 0.9 + row * 8; const hgt = 5 + row * 0.9; let x = -8 + r() * 6; while (x < 380) { const w = 9 + r() * 12 + row; out.push({ x, y, w, h: hgt, c: Math.floor(r() * 3), lit: r(), street: r() < 0.12 }); x += w + (r() < 0.2 ? 6 + row : 1.5); } } return out; })();
+const PALMS = [[34, 112, 30], [52, 108, 34], [122, 114, 28], [140, 110, 32], [158, 115, 26]];
+const MATRIZ = { x0: 196, x1: 286, top: 150, tower: 22, towerTop: 118, dome: 96, base: 246 };
+const BURN = { cx: 118, cy: 176 };
+// Borda irregular da área queimada: o raio varia com o ângulo, como fogo de verdade.
+const burnRadius = (a, R) => R * (0.72 + 0.55 * vnoise(a * 2.2 + 4, 1.7));
+
+function makeBaturite(style) {
+  const ukiyo = style === 'ukiyo';
+  let pal = new Map();
+  let L = lightAt(12);
+  const reg = (c) => { const k = c.map(Math.round).join(','); if (!pal.has(k)) pal.set(k, c.map(Math.round)); return c; };
+  const lit = (name, extra = 1) => reg(hexC(BASE[name]).map((v, i) => clamp(v * L.mul[i] * extra, 0, 255)));
+  const C = (c, a = 1) => css(c, a);
+  const rect = (ctx, x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(x, y, w, h); };
+  const ink = ukiyo ? reg([40, 36, 46]) : null;
+  const outline = (ctx, w = 0.9) => { if (!ink) return; ctx.lineWidth = w; ctx.strokeStyle = C(ink); ctx.stroke(); };
+
+  function sky(ctx, w, S, night, haze) {
+    let top = L.top; let hor = L.hor;
+    if (S.season === 'chuva' && night < 0.6) { top = mixC(top, [150, 158, 168], 0.45); hor = mixC(hor, [205, 208, 210], 0.35); }
+    if (S.burn > 0) { top = mixC(top, [120, 70, 60], S.burn * 0.35); hor = mixC(hor, [232, 128, 70], S.burn * 0.55); }
+    if (S.ash > 0.5) { top = mixC(top, [110, 108, 112], 0.6); hor = mixC(hor, [160, 156, 150], 0.6); }
+    if (ukiyo) {
+      const paper = reg(mixC([239, 226, 198], hor, 0.35)); const prussian = reg(mixC([31, 59, 115], top, 0.35));
+      rect(ctx, 0, 0, w, 150, paper);
+      for (let i = 0; i < 6; i++) rect(ctx, 0, i * 9, w, 9, reg(mixC(prussian, paper, i / 6)));
+      if (night > 0.3) rect(ctx, 0, 0, w, 150, reg(mixC(prussian, [14, 22, 50], 0.4)));
+    } else {
+      for (let i = 0; i < 8; i++) rect(ctx, 0, i * 12, w, 13, reg(mixC(top, hor, i / 7)));
+      rect(ctx, 0, 96, w, 90, reg(hor));
+    }
+    reg(top); reg(hor);
+  }
+
+  function celestial(ctx, w, S, t, night) {
+    const r = rng(4);
+    if (night > 0.2) for (let i = 0; i < 40; i++) { const x = r() * w; const y = r() * 70; if (Math.sin(t * (0.6 + r()) + i) > -0.2) rect(ctx, x, y, 1.4, 1.4, reg([245, 240, 220])); }
+    const k = night > 0.5 ? moonArc(S.hour) : sunArc(S.hour);
+    if (k < -0.05 || k > 1.05) return;
+    const x = w * (0.12 + 0.76 * k); const y = 92 - Math.sin(PI * clamp(k, 0, 1)) * 66;
+    if (S.season === 'chuva' && night < 0.5 && !ukiyo) { disc(ctx, x, y, 14, C(reg(mixC(L.hor, [255, 250, 235], 0.4)))); return; }
+    const c = night > 0.5 ? reg([244, 238, 214]) : ukiyo ? reg([206, 58, 44]) : reg(mixC([255, 246, 214], [255, 190, 120], clamp(1 - Math.sin(PI * k) * 1.8, 0, 1)));
+    if (!ukiyo) disc(ctx, x, y, 24, C(reg(mixC(L.hor, c, 0.35))));
+    disc(ctx, x, y, 13, C(c));
+    if (night > 0.5) disc(ctx, x + 5, y - 3, 11, C(reg(L.top)));
+  }
+
+  function clouds(ctx, w, S, t, night) {
+    const n = S.season === 'chuva' ? 5 : 2; const base = S.season === 'chuva' ? [150, 154, 160] : [250, 250, 248];
+    const c1 = reg(mixC(hexC('#ffffff'), L.hor, 0.2).map((v, i) => v * Math.min(1, L.mul[i]))); const c2 = reg(mixC(base, L.top, 0.35).map((v, i) => v * Math.min(1, L.mul[i])));
+    for (let i = 0; i < n; i++) {
+      const len = 90 + (i * 37) % 70; const x = ((i * 97 + t * (2 + i * 0.6)) % (w + len + 40)) - len - 20; const y = 16 + (i * 23) % 40;
+      ctx.beginPath(); ctx.roundRect(x, y, len, 9, 5); ctx.roundRect(x + len * 0.2, y - 7, len * 0.5, 10, 5); ctx.fillStyle = C(i % 2 ? c2 : c1); ctx.fill(); outline(ctx, 0.8);
+    }
+  }
+
+  function serra(ctx, w, S, t) {
+    ctx.beginPath(); ctx.moveTo(0, 200); for (let x = 0; x <= w; x += 3) ctx.lineTo(x, FAR_RIDGE(x)); ctx.lineTo(w, 200); ctx.closePath(); ctx.fillStyle = C(reg(mixC(lit('far'), L.hor, 0.35))); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 200); for (let x = 0; x <= w; x += 2) ctx.lineTo(x, RIDGE(x)); ctx.lineTo(w, 200); ctx.closePath(); ctx.fillStyle = C(lit('g1')); ctx.fill(); outline(ctx, 1.1);
+    const dry = S.season === 'seca';
+    const burnR = S.burnR; const burnRy = burnR * 0.42;
+    const inBurn = (x, y) => { if (burnR <= 0) return false; const a = Math.atan2((y - BURN.cy) / 0.42, x - BURN.cx); const rr = burnRadius((a + TAU) % TAU, burnR); return ((x - BURN.cx) / rr) ** 2 + ((y - BURN.cy) / (rr * 0.42)) ** 2 < 1; };
+    for (const c of CROWNS) {
+      const lower = c.y > DRY_LINE(c.x);
+      let col;
+      if (inBurn(c.x, c.y)) col = c.c < 0.6 ? lit('charred') : lit('burnt');
+      else if (dry && lower) col = lit(['d1', 'd2', 'd3', 'd4'][Math.floor(c.c * 4)]);
+      else col = lit(['g1', 'g2', 'g3', 'g4'][Math.min(3, Math.floor(c.c * 3.3))]);
+      disc(ctx, c.x, c.y, c.s, C(col));
+      if (!inBurn(c.x, c.y) && c.p > 0.6 && L.mul[0] > 0.7) disc(ctx, c.x - c.s * 0.3, c.y - c.s * 0.35, c.s * 0.45, C(dry && lower ? lit('d4') : lit('g4', 1.08)));
+    }
+    // Cachoeira na encosta direita: pedra clara e um fio de água que brilha.
+    ctx.beginPath(); ctx.moveTo(330, 120); ctx.lineTo(346, 116); ctx.lineTo(352, 152); ctx.lineTo(326, 156); ctx.closePath(); ctx.fillStyle = C(lit('rock')); ctx.fill(); outline(ctx, 0.8);
+    rect(ctx, 333, 124, 9, 28, lit('rockL'));
+    for (let y = 118; y < 154; y += 3) rect(ctx, 337 + Math.round(Math.sin(y * 0.7 + t * 6) * 1.2), y, 2.4, 2.4, lit('water'));
+  }
+
+  function mosteiro(ctx, S, night) {
+    const x = 32; const y = 120; const w = 92; const h = 26;
+    rect(ctx, x - 6, y + 4, 14, h - 4, lit('churchY', 0.92));
+    rect(ctx, x, y, w, h, lit('stone')); rect(ctx, x, y - 3, w, 3, lit('roofM'));
+    if (ink) { ctx.strokeStyle = C(ink); ctx.lineWidth = 0.8; ctx.strokeRect(x, y - 3, w, h + 3); }
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 13; col++) {
+      const wx = x + 3 + col * 7; const wy = y + 3 + row * 7;
+      const glow = night > 0.5 && ((row * 13 + col) * 7919) % 10 < 4;
+      rect(ctx, wx, wy, 3, 4, glow ? reg([255, 214, 120]) : lit('blue'));
+    }
+    for (const [px, ty, hh] of PALMS) {
+      rect(ctx, px, ty, 1.6, hh + 18, lit('trunk'));
+      ctx.fillStyle = C(lit('palm'));
+      for (let a = 0; a < 7; a++) { const ang = PI + (a / 6) * PI; ctx.beginPath(); ctx.ellipse(px + Math.cos(ang) * 6, ty + Math.sin(ang) * 3 + 1, 7, 1.8, ang, 0, TAU); ctx.fill(); }
+    }
+  }
+
+  function chapel(ctx, night) {
+    const x = 176; const y = RIDGE(176) - 1;
+    rect(ctx, x - 4, y - 7, 8, 8, lit('churchW')); rect(ctx, x - 1, y - 13, 2, 7, lit('churchW')); rect(ctx, x - 3, y - 11, 6, 1.6, lit('churchW'));
+    if (night > 0.5) rect(ctx, x - 1, y - 5, 2, 3, reg([255, 220, 140]));
+  }
+
+  function slopeHouses(ctx, night) {
+    const walls = ['wall', 'wallP', 'wallY', 'wall'];
+    for (const hs of SLOPE_HOUSES) {
+      rect(ctx, hs.x, hs.y, hs.w, 4.5, lit(walls[hs.c])); rect(ctx, hs.x - 1, hs.y - 2.4, hs.w + 2, 2.6, lit('roof2'));
+      if (night > 0.5 && hs.lit > 0.35) rect(ctx, hs.x + 2, hs.y + 1.4, 2, 2, reg([255, 210, 120]));
+    }
+  }
+
+  function town(ctx, w, night) {
+    rect(ctx, 0, 172, w, 140, lit('street'));
+    for (const rf of ROOFS) {
+      if (rf.street) continue;
+      const tone = ['roof1', 'roof2', 'roof3'][rf.c];
+      rect(ctx, rf.x, rf.y, rf.w, rf.h, lit(tone)); rect(ctx, rf.x, rf.y, rf.w, Math.max(1.4, rf.h * 0.3), lit(rf.c === 2 ? 'roof3' : 'roof2', 1.1));
+      if (ink && rf.w > 10) { ctx.strokeStyle = C(ink, 1); ctx.lineWidth = 0.6; ctx.strokeRect(rf.x, rf.y, rf.w, rf.h); }
+      if (night > 0.5 && rf.lit > 0.55) rect(ctx, rf.x + rf.w * 0.4, rf.y + rf.h * 0.6, 2, 2, reg([255, 206, 110]));
+    }
+  }
+
+  function matriz(ctx, S, night, t) {
+    const M = MATRIZ; const lightOn = night > 0.5;
+    const spot = lightOn ? mixC([255, 226, 160], S.accent, 0.35) : null;
+    const yel = lightOn ? reg(mixC(hexC(BASE.churchY), spot, 0.35).map((v) => v * 0.92)) : lit('churchY');
+    const wht = lightOn ? reg(mixC(hexC(BASE.churchW), spot, 0.3)) : lit('churchW');
+    const sh = lightOn ? reg(mixC(yel, [60, 40, 30], 0.3)) : lit('churchYd');
+    rect(ctx, M.x0, M.top, M.x1 - M.x0, M.base - M.top, yel);
+    [M.x0, M.x1 - M.tower].forEach((tx) => {
+      rect(ctx, tx, M.towerTop, M.tower, M.base - M.towerTop, yel);
+      rect(ctx, tx, M.towerTop, 2.4, M.base - M.towerTop, wht); rect(ctx, tx + M.tower - 2.4, M.towerTop, 2.4, M.base - M.towerTop, wht);
+      rect(ctx, tx - 1, M.towerTop - 2, M.tower + 2, 3, wht); rect(ctx, tx - 1, 168, M.tower + 2, 2.4, wht);
+      rect(ctx, tx + 7, M.towerTop + 7, 8, 12, lightOn ? reg([255, 214, 130]) : lit('glass'));
+      ctx.beginPath(); ctx.moveTo(tx + 1, M.towerTop - 2); ctx.quadraticCurveTo(tx + 2, M.dome + 10, tx + M.tower / 2, M.dome); ctx.quadraticCurveTo(tx + M.tower - 2, M.dome + 10, tx + M.tower - 1, M.towerTop - 2); ctx.closePath(); ctx.fillStyle = C(yel); ctx.fill(); outline(ctx);
+      rect(ctx, tx + M.tower / 2 - 0.8, M.dome - 7, 1.6, 7, wht);
+      ctx.beginPath(); ctx.rect(tx, M.towerTop, M.tower, M.base - M.towerTop); outline(ctx);
+    });
+    ctx.beginPath(); ctx.moveTo(M.x0 + M.tower, M.top); ctx.quadraticCurveTo(M.x0 + M.tower + 6, M.top - 14, (M.x0 + M.x1) / 2, M.top - 18); ctx.quadraticCurveTo(M.x1 - M.tower - 6, M.top - 14, M.x1 - M.tower, M.top); ctx.closePath(); ctx.fillStyle = C(wht); ctx.fill(); outline(ctx);
+    rect(ctx, (M.x0 + M.x1) / 2 - 0.9, M.top - 28, 1.8, 10, wht); rect(ctx, (M.x0 + M.x1) / 2 - 3.5, M.top - 25, 7, 1.6, wht);
+    rect(ctx, M.x0 + M.tower, 176, M.x1 - M.x0 - 2 * M.tower, 2.4, wht);
+    for (let i = 0; i < 3; i++) { const wx = M.x0 + M.tower + 7 + i * 13; ctx.beginPath(); ctx.roundRect(wx, 184, 8, 14, [4, 4, 0, 0]); ctx.fillStyle = C(lightOn ? reg([255, 214, 130]) : lit('glass')); ctx.fill(); }
+    disc(ctx, M.x1 - M.tower / 2, 156, 3.4, C(wht));
+    rect(ctx, M.x0 + M.tower + 2, 212, M.x1 - M.x0 - 2 * M.tower - 4, 2, sh);
+    ctx.beginPath(); ctx.rect(M.x0, M.towerTop, M.x1 - M.x0, M.base - M.towerTop); outline(ctx, 1);
+    reg(spot || [0, 0, 0]);
+  }
+
+  function plaza(ctx, w, S, t, night) {
+    rect(ctx, 150, 246, 210, 40, lit('plaza'));
+    rect(ctx, 150, 286, 222, 24, lit('street'));
+    ctx.beginPath(); ctx.moveTo(150, 310); ctx.lineTo(200, 310); ctx.lineTo(120, 540); ctx.lineTo(40, 540); ctx.closePath(); ctx.fillStyle = C(lit('street')); ctx.fill();
+    rect(ctx, 236, 254, 6, 14, lit('churchW')); rect(ctx, 238.2, 246, 1.6, 9, lit('churchW'));
+    rect(ctx, 320, 236, 1.4, 22, lit('trunk')); rect(ctx, 321.4, 236, 8, 5, reg(S.accent));
+    const carX = 186 - ((t * 6) % 140); const carY = 310 + (186 - carX) * 2.9;
+    rect(ctx, carX, carY, 8, 5, reg([196, 40, 40]));
+    // Estação e a locomotiva preta, no canto de baixo.
+    rect(ctx, 250, 330, 96, 46, lit('coral')); rect(ctx, 250, 326, 96, 5, lit('coralD'));
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.roundRect(256 + i * 18, 344, 10, 22, [5, 5, 0, 0]); ctx.fillStyle = C(night > 0.5 ? reg([255, 214, 130]) : lit('churchW')); ctx.fill(); }
+    rect(ctx, 176, 368, 62, 10, lit('rock')); rect(ctx, 180, 350, 46, 18, lit('loco')); rect(ctx, 214, 338, 7, 14, lit('loco')); rect(ctx, 180, 362, 46, 3, lit('locoR'));
+    ctx.fillStyle = C(lit('palm')); for (let a = 0; a < 9; a++) { const ang = PI * 0.9 + (a / 8) * PI * 1.2; ctx.beginPath(); ctx.ellipse(352 + Math.cos(ang) * 16, 430 + Math.sin(ang) * 8, 18, 3.5, ang, 0, TAU); ctx.fill(); }
+    rect(ctx, 351, 430, 3, 110, lit('trunk'));
+  }
+
+  // Datas que viram parte do lugar.
+  function festivities(ctx, w, S, t, night) {
+    if (S.day === 'saojoao') {
+      const colors = [[230, 57, 70], [255, 200, 40], [40, 160, 220], [60, 180, 90], [240, 120, 40]].map(reg);
+      for (let line = 0; line < 3; line++) { const y0 = 222 + line * 14; for (let i = 0; i < 26; i++) { const x = 150 + i * 8.5; const y = y0 + Math.sin((i / 25) * PI) * 6 + Math.sin(t * 2 + i + line) * 0.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6, y); ctx.lineTo(x + 3, y + 5); ctx.closePath(); ctx.fillStyle = C(colors[(i + line) % 5]); ctx.fill(); } }
+      const f = Math.floor(t * 8) % 3; rect(ctx, 300, 270, 10, 3, lit('burnt')); [[255, 200, 60], [255, 130, 40], [220, 60, 30]].map(reg).forEach((c, i) => { ctx.beginPath(); ctx.moveTo(301 + i, 270); ctx.lineTo(305 + (f - 1), 258 + i * 3); ctx.lineTo(309 - i, 270); ctx.fillStyle = C(c); ctx.fill(); });
+      for (let b = 0; b < 3; b++) { const by = 150 - ((t * 5 + b * 40) % 150); const bx = 60 + b * 110 + Math.sin(t + b) * 6; rect(ctx, bx, by, 5, 7, reg([255, 150, 60])); rect(ctx, bx + 1.5, by + 7, 2, 2, reg([255, 230, 120])); }
+    }
+    if (S.day === 'natal') {
+      const M = MATRIZ; const pts = []; for (let y = M.towerTop; y < M.base; y += 6) { pts.push([M.x0 - 1, y], [M.x1, y]); } for (let x = M.x0; x < M.x1; x += 6) pts.push([x, M.top - 2]);
+      const cs = [[255, 70, 70], [80, 220, 120], [255, 220, 90], [90, 160, 255]].map(reg);
+      pts.forEach(([x, y], i) => { if ((i + Math.floor(t * 2)) % 3) rect(ctx, x, y, 1.8, 1.8, cs[i % 4]); });
+      const sx = 255; const sy = RIDGE(255) - 10; const s = 6 + Math.sin(t * 3) * 0.6; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5; const r = i % 2 ? s * 0.45 : s; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = C(reg([255, 226, 110])); ctx.fill();
+    }
+    if (S.day === 'sexta' && night > 0.3) {
+      const cs = [[255, 214, 130], [255, 180, 90]].map(reg);
+      for (let line = 0; line < 2; line++) for (let i = 0; i < 24; i++) { const x = 152 + i * 9; const y = 228 + line * 16 + Math.sin((i / 23) * PI) * 5; if ((i + Math.floor(t * 3)) % 4) rect(ctx, x, y, 1.8, 1.8, cs[(i + line) % 2]); }
+    }
+  }
+
+  // Neblina da manhã: faixas brancas atravessando a serra (no estilo gravura, faixas de bordas redondas).
+  function mist(ctx, w, S, t) {
+    const morning = clamp(1 - Math.abs(S.hour - 7) / 2.2, 0, 1) * (S.season === 'chuva' ? 1 : 0.6);
+    if (morning <= 0.05 && S.season !== 'chuva') return;
+    const amount = Math.max(morning, S.season === 'chuva' ? 0.35 : 0);
+    const c = reg(mixC([244, 244, 240], L.hor, 0.25).map((v, i) => v * Math.min(1, L.mul[i] + 0.15)));
+    [[84, 40, 180], [116, 210, 160], [142, 20, 120]].forEach(([y, x0, len], i) => {
+      const x = ((x0 + t * (3 + i)) % (w + len + 40)) - len - 20;
+      ctx.globalAlpha = Math.min(1, amount * 1.2); ctx.beginPath(); ctx.roundRect(x, y, len, ukiyo ? 10 : 7, 5); ctx.fillStyle = C(c); ctx.fill(); outline(ctx, 0.6); ctx.globalAlpha = 1;
+    });
+  }
+
+  // Queimada: a encosta seca pega fogo de verdade; a mata vira carvão, o fogo corre na borda e a fumaça vai com o vento.
+  function wildfire(ctx, w, S, t) {
+    const R = S.burnR; if (R <= 0) return;
+    const Ry = R * 0.42; const flames = S.heat;
+    const front = [];
+    for (let a = PI * 1.02; a < TAU * 0.99; a += 0.07) { const rr = burnRadius(a, R); const x = BURN.cx + Math.cos(a) * rr; const y = BURN.cy + Math.sin(a) * rr * 0.42; if (y > RIDGE(x) + 3 && y < SERRA_BASE && x > -4 && x < w + 4) front.push([x, y, a]); }
+    const smokeC = reg(S.ash > 0.5 ? [120, 118, 120] : [70, 58, 60]); const smokeL = reg(mixC(smokeC, L.hor, 0.45));
+    front.forEach(([x, y], i) => { if (i % 3) return; for (let k = 0; k < 6; k++) { const ph = ((t * 0.12 + k / 6 + i * 0.07) % 1); const sx = x + ph * 70 + Math.sin(t + k + i) * 4; const sy = y - ph * 110; const r = 4 + ph * 16; ctx.globalAlpha = (1 - ph) * (0.35 + flames * 0.4) * (S.ash > 0.5 ? 0.6 : 1); disc(ctx, sx, sy, r, C(ph > 0.5 ? smokeL : smokeC)); } ctx.globalAlpha = 1; });
+    if (flames <= 0.01) return;
+    const fc = [[150, 30, 24], [226, 82, 30], [255, 170, 50], [255, 236, 150]].map(reg);
+    front.forEach((f, i) => { f[1] += (vnoise(f[2] * 9, 3.3) - 0.5) * 16; });
+    front.forEach(([x, y, ang], i) => {
+      const alive = vnoise(ang * 5 + 11, t * 0.25);
+      if (alive < 0.5 - flames * 0.3) return;
+      const hgt = (4 + flames * 18) * (0.45 + 0.55 * vnoise(i * 1.3, t * 2.2)) * (0.6 + alive * 0.6);
+      fc.forEach((c, layer) => { const hh = hgt * (1 - layer * 0.24); const ww = (4 + flames * 3) * (1 - layer * 0.2); const sway = Math.sin(t * 5 + i + layer) * 1.4;
+        ctx.beginPath(); ctx.moveTo(x - ww, y + 1); ctx.quadraticCurveTo(x - ww * 0.6, y - hh * 0.6, x + sway, y - hh); ctx.quadraticCurveTo(x + ww * 0.6, y - hh * 0.6, x + ww, y + 1); ctx.closePath(); ctx.fillStyle = C(c); ctx.fill(); if (layer === 0) outline(ctx, 0.7); });
+    });
+    const r = rng(8); for (let i = 0; i < Math.round(30 * flames); i++) { const f = front[Math.floor(r() * front.length)]; if (!f) break; const ph = (t * (0.3 + r() * 0.3) + r()) % 1; rect(ctx, f[0] + ph * 30 + Math.sin(t * 3 + i) * 3, f[1] - ph * 60, 1.6, 1.6, fc[3]); }
+  }
+
+  return {
+    font: ukiyo ? "'Pixelify Sans', monospace" : "'Pixelify Sans', monospace", card: ukiyo ? 'print' : 'dark',
+    heroInk(S) { return nightness(S.hour) > 0.4 || S.hour > 18.4 || (S.burn > 0.6) ? 'light' : ukiyo ? 'dark' : 'light'; },
+    draw(ctx, w, h, t, S) {
+      pal = new Map();
+      L = lightAt(S.hour);
+      if (S.ash > 0.5) L = { ...L, mul: mixC(L.mul, [0.75, 0.74, 0.74], 0.6) };
+      const night = nightness(S.hour);
+      // Queimada cresce com o uso; no esgotado fica o rastro queimado e a fumaça, sem chama.
+      S.burnR = S.ash > 0.5 ? 150 : S.heat > 0 ? 30 + S.heat * 130 : 0;
+      S.burn = S.ash > 0.5 ? 0.4 : S.heat;
+      sky(ctx, w, S, night);
+      celestial(ctx, w, S, t, night);
+      clouds(ctx, w, S, t, night);
+      serra(ctx, w, S, t);
+      chapel(ctx, night);
+      mosteiro(ctx, S, night);
+      mist(ctx, w, S, t);
+      slopeHouses(ctx, night);
+      wildfire(ctx, w, S, t);
+      town(ctx, w, night);
+      plaza(ctx, w, S, t, night);
+      matriz(ctx, S, night, t);
+      festivities(ctx, w, S, t, night);
+      if (ukiyo) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.07; ctx.fillStyle = ctx.createPattern(woodGrainV5(), 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore(); }
+      this.palette = [...pal.values()];
+    },
+  };
+}
+let woodTexV5 = null;
+function woodGrainV5() {
+  if (woodTexV5) return woodTexV5;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d'); const img = x.createImageData(256, 256);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const v = 128 + Math.sin(j * 0.55 + vnoise(i / 40, j / 6) * 7) * 26; const k = (j * 256 + i) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 255; }
+  x.putImageData(img, 0, 0); woodTexV5 = c; return c;
+}
+
+// ---------- dados ----------
+const TAUx = Math.PI * 2;
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduceMotionQ = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hexRgb01 = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const AIS = {
+  claude: { name: 'Claude', plan: 'Max', accent: '#e8875f', mark: '#c96442', rows: [['Session', null, '2h 14m'], ['Weekly', 41, '3d 4h'], ['Opus', 18, '3d 4h']], idle: 34 },
+  codex: { name: 'Codex', plan: 'Plus', accent: '#34d399', mark: '#1c1c1e', rows: [['5h Limit', null, '3h 02m'], ['Weekly', 9, '5d 1h']], idle: 23 },
+  cursor: { name: 'Cursor', plan: 'Pro', accent: '#a5b4fc', mark: '#2c2c30', rows: [['Requests', null, '12d'], ['On-Demand', 6, '12d']], idle: 57 },
+  copilot: { name: 'Copilot', plan: 'Pro', accent: '#c4a7ff', mark: '#6e40c9', rows: [['Premium', null, '18d'], ['Chat', 22, '18d']], idle: 40 },
+};
+const VARIANTS = [
+  { id: 'poster', name: 'Pôster', make: () => makeBaturite('poster'), axis: 'Baturité como cartaz antigo: cores chapadas, céu em faixas, luz quente na serra.', pick: 'Você quer a cena quente e limpa, com cara de quadro.', cost: 'Menos traço; os prédios se apoiam só na cor.' },
+  { id: 'ukiyo', name: 'Xilogravura', make: () => makeBaturite('ukiyo'), axis: 'Baturité como gravura japonesa: degradê azul no topo, sol vermelho, contorno de tinta e névoa em faixas.', pick: 'Você quer mais traço e identidade.', cost: 'O contorno pesa em pixel art pequeno; fica mais carregado.' },
+];
+const HOUR_PRESETS = [['Amanhecer', 6.4], ['Dia', 11.5], ['Pôr do sol', 17.6], ['Noite', 22]];
+const USAGE_PRESETS = [['Calmo', 62], ['Chama', 88], ['Incêndio', 97], ['Esgotado', 100]];
+const state = { hour: 17.6, usage: 62, ai: 'claude', day: 'comum', season: 'seca', pixel: true };
+const DAY_PRESETS = [['Dia comum', 'comum'], ['Sexta à noite', 'sexta'], ['São João', 'saojoao'], ['Natal', 'natal']];
+const SEASON_PRESETS = [['Chuvosa (jan–jun)', 'chuva'], ['Seca (jul–dez)', 'seca']];
+const levelFor = (u) => (u >= 100 ? 3 : u >= 95 ? 2 : u >= 80 ? 1 : 0);
+const heatFor = (u) => (u >= 100 ? 0 : u >= 95 ? 0.86 + (u - 95) * 0.035 : u >= 80 ? 0.3 + (u - 80) / 14 * 0.32 : 0);
+function phaseName(h) { return h < 5 ? 'Madrugada' : h < 8 ? 'Amanhecer' : h < 17 ? 'Dia' : h < 19 ? 'Pôr do sol' : 'Noite'; }
+const fmtH = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
+
+// Molas (Apple: resposta e amortecimento; 1.0 = sem passar do alvo).
+const mk = (x) => ({ x, v: 0, target: x });
+function stepS(s, dt, response = 0.45, damping = 1) {
+  if (reduceMotionQ) { s.x = s.target; s.v = 0; return; }
+  const k = (TAUx / response) ** 2; const c = (4 * Math.PI * damping) / response; const n = Math.ceil(dt / 0.004); const h = dt / n;
+  for (let i = 0; i < n; i++) { const a = -k * (s.x - s.target) - c * s.v; s.v += a * h; s.x += s.v * h; }
+}
+const heatS = mk(0); const hourS = mk(state.hour); const ashS = mk(0); const accentS = hexRgb01(AIS.claude.accent).map(mk);
+const barS = new Map();
+
+// ---------- popover ----------
+function shown() { return ['claude', 'codex', 'cursor'].includes(state.ai) ? ['claude', 'codex', 'cursor'] : ['claude', 'codex', state.ai]; }
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function popoverHtml(v) {
+  return `<div class="pop3" id="pop3" data-fire="0">
+    <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+    <div class="hero">
+      <div class="hero-top"><span class="seg3"><span class="on">Usage</span><span>Accounts</span><span>Settings</span></span><span class="ai-chip"><i></i><span id="ai-chip-name"></span></span></div>
+      <div class="hero-time"><span class="clock" id="clock"></span><span class="phase" id="phase"></span></div>
+    </div>
+    <div class="body3">
+      <div class="alert3" id="alert3"><svg width="11" height="14" viewBox="0 0 9 12" aria-hidden="true"><path d="M4.5 0 C5.5 3 8.5 4 8.5 7.6 A4 4 0 0 1 .5 7.6 C.5 5.5 2 4.6 2.4 3 C3.4 4.4 3.6 5.2 3.6 6 C4.6 4.8 4.8 2.6 4.5 0Z" fill="currentColor"/></svg><span id="alert3-text"></span></div>
+      <div id="cards3" class="cards3"></div>
+      <div class="foot3"><span>Add New Account</span><span>Updated just now</span></div>
+    </div>
+  </div>`;
+}
+let builtFor = '';
+function buildCards() {
+  const ids = shown(); const key = ids.join(','); if (key === builtFor && document.querySelector('#cards3 .card3')) return; builtFor = key;
+  document.getElementById('cards3').innerHTML = ids.map((id) => {
+    const p = AIS[id];
+    return `<div class="card3" data-prov="${id}"><div class="head3"><span class="mark3" style="background:${p.mark}">${p.name[0]}</span><span class="name3">${p.name}</span><span class="plan3">${p.plan}</span><span class="live3">Em Uso</span></div>${p.rows.map(([l, , r], i) =>
+      `<div class="row3"><span class="lab3">${esc(l)}</span><span class="bar3"><b data-bar="${id}:${i}"></b></span><span class="val3" data-val="${id}:${i}"></span><span class="rst3">${esc(r)}</span></div>`).join('')}</div>`;
+  }).join('');
+  ids.forEach((id) => AIS[id].rows.forEach((_, i) => { const k = `${id}:${i}`; if (!barS.has(k)) barS.set(k, mk(target(id, i))); }));
+}
+const target = (id, i) => (i === 0 ? (id === state.ai ? state.usage : AIS[id].idle) : AIS[id].rows[i][1]);
+
+function applyState() {
+  drewStill = false;
+  const lvl = levelFor(state.usage); const ai = AIS[state.ai];
+  heatS.target = heatFor(state.usage); ashS.target = lvl === 3 ? 1 : 0; hourS.target = state.hour;
+  hexRgb01(lvl === 3 ? '#8e8e93' : ai.accent).forEach((v, i) => { accentS[i].target = v; });
+  barS.forEach((s, k) => { const [id, i] = k.split(':'); s.target = target(id, Number(i)); });
+  const pop = document.getElementById('pop3'); if (!pop) return;
+  buildCards();
+  pop.dataset.fire = String(lvl);
+  pop.style.setProperty('--accent', lvl === 3 ? '#8e8e93' : ai.accent);
+  document.getElementById('ai-chip-name').textContent = `${ai.name} · em uso`;
+  document.getElementById('clock').textContent = fmtH(state.hour);
+  document.getElementById('phase').textContent = lvl >= 1 ? `${phaseName(state.hour)} · ${['', 'chama', 'incêndio', 'esgotado'][lvl]}` : `${phaseName(state.hour)} · ${({ comum: 'Baturité', sexta: 'Sexta · Baturité', saojoao: 'São João · Baturité', natal: 'Natal · Baturité' })[state.day]}`;
+  document.getElementById('alert3-text').textContent = lvl === 3 ? `${ai.name} esgotado · renova em ${ai.rows[0][2]}` : `${ai.name} a ${state.usage}% · quase no limite`;
+  document.querySelectorAll('.card3').forEach((c) => c.classList.toggle('active', c.dataset.prov === state.ai));
+  document.getElementById('mb3-pct').textContent = `${state.usage}%`;
+  document.getElementById('mb3').dataset.fire = String(lvl);
+  syncControls();
+}
+
+// ---------- controles ----------
+function segHtml(id, items, label) { return `<div class="seg wrapseg" role="group" aria-label="${label}" id="${id}">${items.map(([n, v]) => `<button type="button" data-v="${v}" aria-pressed="false">${n}</button>`).join('')}</div>`; }
+document.getElementById('ctl-hour-presets').innerHTML = segHtml('seg-hour', HOUR_PRESETS, 'Hora');
+document.getElementById('ctl-usage-presets').innerHTML = segHtml('seg-usage', USAGE_PRESETS, 'Uso');
+document.getElementById('ctl-ai').innerHTML = segHtml('seg-ai3', Object.entries(AIS).map(([id, p]) => [p.name, id]), 'IA ativa');
+document.getElementById('ctl-day').innerHTML = segHtml('seg-day', DAY_PRESETS, 'Data');
+document.getElementById('ctl-season').innerHTML = segHtml('seg-season', SEASON_PRESETS, 'Estação');
+document.getElementById('seg-season').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.season = b.dataset.v; applyState(); } });
+document.getElementById('seg-day').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.day = b.dataset.v; if (state.day === 'saojoao') state.season = 'chuva'; if (state.day === 'natal') state.season = 'seca'; if (state.day === 'sexta' && state.hour < 18.5) state.hour = 20.5; applyState(); } });
+
+function syncControls() {
+  document.querySelectorAll('#seg-hour button').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(Number(b.dataset.v) - state.hour) < 0.01)));
+  document.querySelectorAll('#seg-usage button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === state.usage)));
+  document.querySelectorAll('#seg-ai3 button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.ai)));
+  document.querySelectorAll('#seg-day button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.day)));
+  document.querySelectorAll('#seg-season button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.season)));
+  document.getElementById('in-hour3').value = String(state.hour); document.getElementById('in-usage3').value = String(state.usage);
+  document.getElementById('out-hour3').innerHTML = `<b>${fmtH(state.hour)}</b> · ${phaseName(state.hour)}`;
+  document.getElementById('out-usage3').innerHTML = `<b>${state.usage}%</b> · ${USAGE_PRESETS[levelFor(state.usage)][0]}`;
+}
+document.getElementById('seg-hour').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.hour = Number(b.dataset.v); applyState(); } });
+document.getElementById('seg-usage').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.usage = Number(b.dataset.v); applyState(); } });
+document.getElementById('seg-ai3').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.ai = b.dataset.v; applyState(); } });
+document.getElementById('in-hour3').addEventListener('input', (e) => { state.hour = Number(e.target.value); applyState(); });
+document.getElementById('in-usage3').addEventListener('input', (e) => { state.usage = Number(e.target.value); applyState(); });
+
+// ---------- montagem de uma direção ----------
+const stage = document.getElementById('stage');
+let renderer = null; let currentVariant = 0;
+function makeCanvasRenderer(canvas, style) {
+  const ctx = canvas.getContext('2d');
+  return {
+    style,
+    draw(S) {
+      const box = canvas.getBoundingClientRect(); if (!box.width) return;
+      const scale = 0.4;
+      const W = Math.round(372 * scale); const H = Math.round(540 * scale);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      canvas.classList.toggle('px', state.pixel);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = !state.pixel;
+      style.draw(ctx, 372, 540, S.time, S, W, H, scale);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (style.palette) quantizeToPalette(ctx, W, H, style.palette);
+    },
+    dispose() {},
+  };
+}
+function mountVariant(i) {
+  renderer?.dispose(); renderer = null; builtFor = '';
+  const v = VARIANTS[i];
+  stage.innerHTML = popoverHtml(v);
+  const canvas = document.getElementById('scene');
+  const style = v.make();
+  renderer = makeCanvasRenderer(canvas, style);
+  const pop = document.getElementById('pop3'); pop.dataset.card = style.card; pop.style.setProperty('--hero-font', style.font);
+  document.getElementById('v-name').textContent = v.name;
+  document.getElementById('v-axis').textContent = v.axis;
+  document.getElementById('v-pick').textContent = v.pick;
+  document.getElementById('v-cost').textContent = v.cost;
+  applyState();
+}
+
+// ---------- seletor de direções (PICKER.md, literal) ----------
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+function moveHighlight() { const el = items[currentVariant]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function setActive(i) {
+  if (i < 0 || i >= VARIANTS.length) return;
+  currentVariant = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  try { const url = new URL(location); url.searchParams.set('v', i + 1); history.replaceState(null, '', url); } catch (error) { /* sandboxed history: the choice lasts this visit */ }
+  mountVariant(i);
+  document.querySelectorAll('#seg-variant button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+}
+document.getElementById('seg-variant').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setActive(Number(b.dataset.i)); });
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= VARIANTS.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((currentVariant + 1) % VARIANTS.length);
+  else if (e.key === 'ArrowLeft') setActive((currentVariant - 1 + VARIANTS.length) % VARIANTS.length);
+});
+
+// ---------- laço ----------
+let lastF = performance.now(); const t0 = lastF; let drewStill = false;
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastF) / 1000); lastF = now;
+  stepS(heatS, dt, 0.9); stepS(ashS, dt, 1.2); stepS(hourS, dt, 0.8); accentS.forEach((s) => stepS(s, dt, 0.6));
+  const pop = document.getElementById('pop3');
+  if (pop) {
+    pop.style.setProperty('--heat', clampN(heatS.x, 0, 1.2).toFixed(3));
+    barS.forEach((s, k) => {
+      stepS(s, dt, 0.45); const bar = pop.querySelector(`[data-bar="${k}"]`); const val = pop.querySelector(`[data-val="${k}"]`); if (!bar) return;
+      const x = clampN(s.x, 0, 100); bar.style.transform = `scaleX(${Math.max(x, 1.5) / 100})`;
+      const ash = levelFor(state.usage) === 3 && k === `${state.ai}:0`;
+      bar.style.backgroundColor = ash ? '#8e8e93' : x >= 95 ? '#ff453a' : x >= 80 ? '#ff9f0a' : 'var(--accent)';
+      const txt = `${Math.round(x)}%`; if (val.textContent !== txt) val.textContent = txt;
+      val.dataset.sev = x >= 95 ? 'crit' : x >= 80 ? 'warn' : '';
+    });
+  }
+  if (renderer && (!reduceMotionQ || !drewStill)) {
+    const S = { time: reduceMotionQ ? 8 : (now - t0) / 1000, hour: hourS.x, heat: clampN(heatS.x, 0, 1.2), ash: clampN(ashS.x, 0, 1), accent: accentS.map((s) => s.x), day: state.day, ai: state.ai, season: state.season };
+    renderer.draw(S);
+    if (pop) pop.dataset.ink = renderer.style.heroInk(S);
+    drewStill = reduceMotionQ;
+  }
+  requestAnimationFrame(loop);
+}
+
+bindThemeSelector();
+let startAt = 1; try { startAt = parseInt(new URLSearchParams(location.search).get('v'), 10) || 1; } catch (error) { startAt = 1; }
+setActive(startAt - 1);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+requestAnimationFrame(loop);
+</script>

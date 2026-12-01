@@ -4,6 +4,12 @@ OpenUsage keeps itself up to date using [Sparkle](https://sparkle-project.org), 
 framework for Mac apps. Updates are downloaded from OpenUsage's own release feed and verified before
 they install, so you always get a genuine, unmodified build.
 
+## Fork builds
+
+A build from `script/build_and_run.sh` or `script/install_fork.sh` has no update feed, so it never
+checks for or installs updates, even installed in `/Applications` as OpenUsage. Reinstalling the
+official app replaces it.
+
 ## How it works
 
 - **Automatic checks.** The app quietly checks for a new version in the background (about once an hour).

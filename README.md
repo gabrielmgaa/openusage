@@ -46,6 +46,7 @@ Most providers read the credentials already on your machine (keychain, auth file
 - **[One-shot CLI](docs/cli.md).** Agents can read stable limit JSON through the same five-minute cache with `openusage`, or bypass freshness with `openusage --force`; the menu-bar app does not need to be running.
 - **[Local HTTP API](docs/local-http-api.md).** Other apps can read machine-friendly limits from `127.0.0.1:6736/v1/limits`; the legacy `/v1/usage` UI contract remains supported. It is loopback-only and never serves credentials; note that browser pages can read it too — see the [privacy note](docs/local-http-api.md#cors-and-privacy).
 - **[Proxy support](docs/proxy.md).** Route provider requests through SOCKS5 or HTTP(S) via `~/.openusage/config.json`.
+- **Baturité scene.** The dashboard can show Baturité (Ceará) in pixel art behind the cards, changing with the hour, the season and special dates; a wildfire on the serra follows your most-used pinned limit. See [Dashboard](docs/dashboard.md#baturité-scene).
 - **Native settings.** Launch at login, global shortcut, icon style, theme, density, 12/24-hour time — see [Settings](docs/settings.md).
 - **[Automatic updates](docs/updates.md).** Signed, notarized in-app updates via Sparkle, with an optional beta channel.
 
@@ -75,6 +76,19 @@ swift build            # debug build
 swift test             # run the test suite
 ./script/build_and_run.sh   # build and launch the dev app from dist/ (no install)
 ```
+
+### Install this fork
+
+```sh
+script/install_fork.sh
+```
+
+It builds the app (Xcode required), quits the running OpenUsage, moves `/Applications/OpenUsage.app`
+to a dated backup in your home folder, and installs the build in its place under the same name and
+bundle identifier, so your settings, pins and layout carry over. It is signed with your Apple Development
+identity, or ad hoc, so macOS may ask once more for the Keychain items OpenUsage reads. A fork build never
+updates itself, and reinstalling the official app replaces it. `INSTALL_FORK_DRY_RUN=1` prints the steps
+without doing them.
 
 
 

@@ -15,10 +15,16 @@ struct DashboardContentView: View {
 
     @AppStorage(DensitySetting.key) private var density = DensitySetting.regular
     @AppStorage(TotalSpendSetting.key) private var showTotalSpend = true
+    @AppStorage(SceneSetting.key) private var sceneEnabled = SceneSetting.fallback
 
     var body: some View {
         PopoverScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // Over the scene the list opens on the time and the part of the day, on open sky above the
+                // serra; it scrolls away with the cards, so it never costs room once the list is longer.
+                if sceneEnabled {
+                    SceneHeader()
+                }
                 if !container.onboarding.isNewVersionNoticeDismissed {
                     NewVersionNoticeCard()
                         .padding(.bottom, density.sectionSpacing)

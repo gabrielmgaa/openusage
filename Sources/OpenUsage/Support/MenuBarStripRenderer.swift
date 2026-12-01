@@ -23,11 +23,12 @@ enum MenuBarStripRenderer {
             return lastRender.image
         }
         AppLog.debug(.menubar, "strip cache miss (rendering)")
-        let image: NSImage?
+        var image: NSImage?
         switch style {
         case .text: image = textImage(for: content)
         case .bars: image = barsImage(for: content)
         }
+        if content.flame, let strip = image { image = withFlame(strip, accessibilityText: content.accessibilityText) }
         lastRender = (content, style, image)
         return image
     }
@@ -51,6 +52,39 @@ enum MenuBarStripRenderer {
         )
         image.isTemplate = true
         image.accessibilityDescription = content.accessibilityText
+        return image
+    }
+
+    /// The strip with the Baturité scene's pixel flame after it, still a template so the menu bar tints both.
+    static func withFlame(_ strip: NSImage, accessibilityText: String) -> NSImage {
+        let pixel = PixelFlame.pixel, rows = PixelFlame.rows
+        let flame = CGSize(width: CGFloat(rows[0].count) * pixel, height: CGFloat(rows.count) * pixel)
+        let gap: CGFloat = 4, scale: CGFloat = 2
+        let size = CGSize(width: strip.size.width + gap + flame.width, height: max(strip.size.height, flame.height))
+        guard let stripImage = strip.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                data: nil, width: Int((size.width * scale).rounded(.up)), height: Int((size.height * scale).rounded(.up)),
+                bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else {
+            AppLog.error(.scene, "could not draw the menu bar flame; showing the strip without it")
+            return strip
+        }
+        context.scaleBy(x: scale, y: scale)
+        // Core Graphics counts up from the bottom, so the flame's rows are laid from its base.
+        context.draw(stripImage, in: CGRect(x: 0, y: (size.height - strip.size.height) / 2, width: strip.size.width, height: strip.size.height))
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        let origin = CGPoint(x: strip.size.width + gap, y: (size.height - flame.height) / 2)
+        for (row, line) in rows.enumerated() {
+            for (column, cell) in line.enumerated() where cell == "#" {
+                context.fill(CGRect(x: origin.x + CGFloat(column) * pixel, y: origin.y + CGFloat(rows.count - 1 - row) * pixel,
+                                    width: pixel, height: pixel))
+            }
+        }
+        guard let drawn = context.makeImage() else { return strip }
+        let image = NSImage(cgImage: drawn, size: NSSize(width: size.width, height: size.height))
+        image.isTemplate = true
+        image.accessibilityDescription = accessibilityText
         return image
     }
 
@@ -307,4 +341,21 @@ enum MenuBarBarGeometry {
         let remainderW = min(trackW - 1, max(trueRemainder, minVisible))
         return Fill(fillW: fillW, remainderW: remainderW, dividerX: trackW - remainderW)
     }
+}
+
+/// The Baturité scene's flame as a small pixel mark, drawn after the strip while the slope burns.
+enum PixelFlame {
+    static let rows = [
+        "...#...",
+        "...##..",
+        "..###..",
+        ".####..",
+        ".#####.",
+        "###.##.",
+        "##...##",
+        "##...##",
+        ".##.##.",
+        "..###..",
+    ]
+    static let pixel: CGFloat = 1.5
 }

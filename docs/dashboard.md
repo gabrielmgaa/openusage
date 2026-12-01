@@ -28,6 +28,28 @@ When any enabled provider tracks daily spend (Claude, Codex, Cursor, Grok, or Op
 
 The ring center is always two short lines — a compact number on top and a quiet unit underneath (`$533` / `dollars`, `12.4` / `million`, or `$1.37` / `MTok`) — so Cost/MTok and big totals stay readable in the hole. Cost modes keep the `$` on the number. Hover the center for the exact one-line figure (and a note when any contributor's dollars are a local estimate — Cost and Cost/MTok only). Each provider keeps a fixed color drawn from its brand (Claude's terracotta, OpenAI's green, and so on), and even a tiny share keeps a visible sliver of the ring. Providers with nothing for the selected metric simply don't appear — they're never counted as zero. (An enabled provider counts even if you've hidden its own spend rows in Customize; other dollar rows, like OpenRouter's API spend, never mix in.) The header's share icon (or right-clicking the card) copies a branded PNG of the ring to your clipboard, just like sharing a provider card. The header also carries a small ⓘ naming the providers that feed the total. A period with nothing to show for the active metric shows a quiet empty state instead of hiding the card. Don't want the card at all? Turn it off with **Show Total Spend** at the top of [Settings](settings.md).
 
+## Baturité scene
+
+While the scene is on (Settings › Scene), the dashboard shows Baturité in pixel art behind the cards: the
+serra with its chapel, the Mosteiro, the waterfall, the town, the Matriz, the plaza and the station. The list
+opens on the time and the part of the day on open sky; Total Spend and the provider cards turn to dark glass
+over the town, which fades into shadow toward the bottom. Customize and Settings keep their plain background.
+
+Everything that changes happens inside the scene:
+
+- **Hour.** The light, the sun and the moon follow the Mac's clock; at night the windows light up.
+- **Morning.** Mist crosses the serra.
+- **Season.** Rainy (January to June): the serra is green and the sky overcast. Dry (July to December): the
+  lower slope turns brown. Settings can fix either.
+- **Dates.** São João (20 to 30 June): bunting, a bonfire and lanterns. Christmas (20 December to 6 January):
+  lights on the Matriz and a star on the serra. Friday night: string lights over the plaza.
+- **Usage.** The most-used limit pinned to the menu bar sets a wildfire on the slope: a small fire from 80%
+  used, a blaze from 95%, and once it is used up the fire is out and the burnt slope keeps smoking. With
+  nothing pinned, or only values without a limit, there is no fire.
+
+The scene moves only while the panel is open, and stays still with Reduce Animations, Reduce Motion or Low
+Power Mode on.
+
 ## Rows
 
 **Metrics with a limit** (session, weekly, credits with a cap) show a progress bar with:
@@ -69,7 +91,7 @@ The image is a flexible-height PNG using the app's look — the provider's mark 
 
 ## Footer
 
-The bar pinned to the bottom of the popover. On the left: the app version, and a live "Next update in …" countdown you can click (or press **⌘R**) to refresh right away. On the right: an **Options** menu button. It holds everything in one place — **Customize**, **Settings**, **Share Screenshot** (submenu of providers), **Check for Updates…**, **Report an Issue…**, **About OpenUsage**, and **Quit OpenUsage**. **Report an Issue…** opens GitHub's issue chooser in your browser.
+The bar pinned to the bottom of the popover. On the left: the app version, and a refresh button (↻) with the live "Next update in …" countdown: click it (or press **⌘R**) to refresh right away; a spinner takes the ↻ while it runs. On the right: an **Options** menu button. It holds everything in one place — **Customize**, **Settings**, **Share Screenshot** (submenu of providers), **Check for Updates…**, **Report an Issue…**, **About OpenUsage**, and **Quit OpenUsage**. **Report an Issue…** opens GitHub's issue chooser in your browser.
 
 ## Customize
 
