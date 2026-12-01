@@ -23,17 +23,19 @@ if [[ -z "$pid" ]]; then
     exit 1
 fi
 
-# One sample per second; top's first reading for a process covers its whole life, so it is dropped.
-sample() {
-    top -l "$((PHASE_SECONDS + 1))" -s 1 -pid "$pid" -stats pid,cpu,power \
-        | awk -v pid="$pid" '$1 == pid { print $2, $3 }' \
-        | tail -n +2
-}
+ws_pid="$(pgrep -x WindowServer | head -n 1 || true)"
 
-# Average and peak of CPU % and POWER: "avg_cpu peak_cpu avg_power peak_power".
-summarize() {
-    awk '{ cpu += $1; power += $2; if ($1 > peakCPU) peakCPU = $1; if ($2 > peakPower) peakPower = $2; n++ }
-         END { if (n == 0) { print "0 0 0 0"; exit } printf "%.2f %.2f %.2f %.2f\n", cpu / n, peakCPU, power / n, peakPower }'
+# One sample per second of OpenUsage and of WindowServer, which composites the glass over the scene and so pays
+# part of its cost. top's first reading for a process covers its whole life, so it is dropped.
+# Prints "app_avg app_peak ws_avg ws_peak" (CPU %).
+sample() {
+    local pids=(-pid "$pid")
+    [[ -n "$ws_pid" ]] && pids+=(-pid "$ws_pid")
+    top -l "$((PHASE_SECONDS + 1))" -s 1 "${pids[@]}" -stats pid,cpu \
+        | awk -v app="$pid" -v ws="${ws_pid:-0}" '
+            $1 == app { if (seenApp++) { a += $2; if ($2 > ap) ap = $2; an++ } }
+            $1 == ws  { if (seenWs++)  { w += $2; if ($2 > wp) wp = $2; wn++ } }
+            END { printf "%.2f %.2f %.2f %.2f\n", an ? a / an : 0, ap, wn ? w / wn : 0, wp }'
 }
 
 phase() {
@@ -44,29 +46,31 @@ phase() {
     read -r -p "Press Enter, then you have ${SETTLE_SECONDS} s before ${PHASE_SECONDS} s of sampling… " _ </dev/tty
     sleep "$SETTLE_SECONDS"
     echo "Sampling…" >&2
-    sample | summarize
+    sample
 }
 
 echo "Measuring OpenUsage (pid $pid). Don't touch the panel while a phase samples." >&2
-read -r closed_cpu closed_peak closed_power closed_power_peak < <(phase "Phase 1 of 3: panel closed" \
+read -r closed_cpu closed_peak closed_ws closed_ws_peak < <(phase "Phase 1 of 3: panel closed" \
     "Close the OpenUsage panel and leave it closed.")
-read -r off_cpu off_peak off_power off_power_peak < <(phase "Phase 2 of 3: panel open, scene off" \
+read -r off_cpu off_peak off_ws off_ws_peak < <(phase "Phase 2 of 3: panel open, scene off" \
     "Settings › Scene: turn Baturité Scene off. Then open the panel on the dashboard and leave it open.")
-read -r on_cpu on_peak on_power on_power_peak < <(phase "Phase 3 of 3: panel open, scene on" \
+read -r on_cpu on_peak on_ws on_ws_peak < <(phase "Phase 3 of 3: panel open, scene on" \
     "Turn Baturité Scene on. Then open the panel on the dashboard and leave it open.")
 
 open_delta="$(awk -v a="$on_cpu" -v b="$off_cpu" 'BEGIN { printf "%.2f", a - b }')"
+ws_delta="$(awk -v a="$on_ws" -v b="$off_ws" 'BEGIN { printf "%.2f", a - b }')"
 verdict() { awk -v value="$1" -v budget="$2" 'BEGIN { print (value <= budget) ? "within budget" : "OVER BUDGET" }'; }
 
 cat <<EOF
 
-| Phase | Avg CPU % | Peak CPU % | Avg POWER | Peak POWER |
+| Phase | OpenUsage avg CPU % | OpenUsage peak | WindowServer avg CPU % | WindowServer peak |
 |---|---|---|---|---|
-| 1. Panel closed | $closed_cpu | $closed_peak | $closed_power | $closed_power_peak |
-| 2. Panel open, scene off | $off_cpu | $off_peak | $off_power | $off_power_peak |
-| 3. Panel open, scene on | $on_cpu | $on_peak | $on_power | $on_power_peak |
+| 1. Panel closed | $closed_cpu | $closed_peak | $closed_ws | $closed_ws_peak |
+| 2. Panel open, scene off | $off_cpu | $off_peak | $off_ws | $off_ws_peak |
+| 3. Panel open, scene on | $on_cpu | $on_peak | $on_ws | $on_ws_peak |
 
 - Closed: $closed_cpu% average CPU (budget ≤ $CLOSED_BUDGET%): $(verdict "$closed_cpu" "$CLOSED_BUDGET").
 - Open: the scene adds $open_delta CPU points on average (budget ≤ +$OPEN_BUDGET): $(verdict "$open_delta" "$OPEN_BUDGET").
+- WindowServer: $ws_delta CPU points more with the scene on (budget ≤ +$OPEN_BUDGET): $(verdict "$ws_delta" "$OPEN_BUDGET").
 - Measured $(date "+%Y-%m-%d %H:%M"), $PHASE_SECONDS s per phase, on $(sw_vers -productVersion 2>/dev/null || uname -sr).
 EOF
