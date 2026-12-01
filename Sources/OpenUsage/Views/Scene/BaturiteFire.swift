@@ -6,7 +6,7 @@ import Foundation
 enum BaturiteFire {
     typealias G = BaturiteGeometry
 
-    static func draw(on canvas: inout PixelCanvas, state: SceneState, time t: Double, skyHorizon: SceneRGB) {
+    static func draw(on canvas: inout PixelCanvas, state: SceneState, time t: Double, skyHorizon: SceneRGB, night: Double = 0) {
         let radius = G.Burn.radius(for: state.fire)
         guard radius > 0 else { return }
         let front = burningEdge(radius: radius)
@@ -15,34 +15,51 @@ enum BaturiteFire {
         let smoke = isOut ? SceneRGB(hex: 0x787678) : SceneRGB(hex: 0x463A3C)
         let lightSmoke = smoke.mixed(with: skyHorizon, by: 0.45)
 
+        // The burning edge lights the slope around it, strongest at night.
+        if flames > 0 {
+            let glow = BaturitePalette.flameColors[1]
+            for (index, point) in front.enumerated() where index % 3 == 1 {
+                canvas.ellipse(x: point.x, y: point.y - 3, radiusX: 16, radiusY: 7, glow, alpha: (0.08 + night * 0.14) * flames)
+            }
+        }
+        let ember = BaturitePalette.flameColors[1]
         for (index, point) in front.enumerated() where index % 3 == 0 {
-            for puff in 0..<6 {
-                let phase = (t * 0.12 + Double(puff) / 6 + Double(index) * 0.07).truncatingRemainder(dividingBy: 1)
-                let x = point.x + phase * 70 + sin(t + Double(puff + index)) * 4
-                let y = point.y - phase * 110
+            for puff in 0..<5 {
+                let phase = (t * 0.12 + Double(puff) / 5 + Double(index) * 0.07).truncatingRemainder(dividingBy: 1)
+                let p = canvas.snapped(x: point.x + phase * 70 + sin(t + Double(puff + index)) * 4, y: point.y - phase * 110)
                 let alpha = (1 - phase) * (0.35 + flames * 0.4) * (isOut ? 0.6 : 1)
-                canvas.circle(x: x, y: y, radius: 4 + phase * 16, phase > 0.5 ? lightSmoke : smoke, alpha: alpha)
+                // Low smoke catches the fire's light from below; higher up it fades into the sky.
+                var color = phase > 0.5 ? lightSmoke : smoke
+                if phase < 0.3 && flames > 0 { color = color.mixed(with: ember, by: (0.3 - phase) * (0.6 + night) * flames) }
+                canvas.circle(x: p.x, y: p.y, radius: 4 + phase * 16, color, alpha: alpha)
+                if phase < 0.6 {
+                    canvas.circle(x: p.x - 1.5, y: p.y - 2, radius: (4 + phase * 16) * 0.55, color.mixed(with: skyHorizon, by: 0.25), alpha: alpha * 0.6)
+                }
             }
         }
         guard flames > 0 else { return }
 
+        // Flames change shape on a beat of eight a second, like hand-drawn frames, instead of melting every frame.
+        let beat = BaturiteAmbient.step(t, fps: 8)
         for (index, point) in front.enumerated() {
-            let alive = SceneNoise.value(point.angle * 5 + 11, t * 0.25)
+            let alive = SceneNoise.value(point.angle * 5 + 11, beat * 0.25)
             guard alive >= 0.5 - flames * 0.3 else { continue }
-            let height = (4 + flames * 18) * (0.45 + 0.55 * SceneNoise.value(Double(index) * 1.3, t * 2.2)) * (0.6 + alive * 0.6)
+            let height = (4 + flames * 18) * (0.45 + 0.55 * SceneNoise.value(Double(index) * 1.3, beat * 2.2)) * (0.6 + alive * 0.6)
+            let base = canvas.snapped(x: point.x, y: point.y)
             for (layer, color) in BaturitePalette.flameColors.enumerated() {
                 let h = height * (1 - Double(layer) * 0.24)
                 let w = (4 + flames * 3) * (1 - Double(layer) * 0.2)
-                let sway = sin(t * 5 + Double(index + layer)) * 1.4
-                canvas.polygon(tongue(x: point.x, y: point.y, width: w, height: h, sway: sway), color)
+                let sway = sin(beat * 5 + Double(index + layer)) * 1.4
+                canvas.polygon(tongue(x: base.x, y: base.y, width: w, height: h, sway: sway), color, hard: true)
             }
         }
         var random = SceneRandom(seed: 8)
         for i in 0..<Int(30 * flames) {
             let point = front[Int(random.next() * Double(front.count))]
             let phase = (t * (0.3 + random.next() * 0.3) + random.next()).truncatingRemainder(dividingBy: 1)
-            canvas.rect(x: point.x + phase * 30 + sin(t * 3 + Double(i)) * 3, y: point.y - phase * 60, width: 1.6, height: 1.6,
-                        BaturitePalette.flameColors[3])
+            let p = canvas.snapped(x: point.x + phase * 30 + sin(t * 3 + Double(i)) * 3, y: point.y - phase * 60)
+            // Embers cool from pale yellow to orange as they rise.
+            canvas.rect(x: p.x, y: p.y, width: 1.6, height: 1.6, BaturitePalette.flameColors[phase < 0.5 ? 3 : 2], alpha: 1 - phase * 0.6)
         }
     }
 

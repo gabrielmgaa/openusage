@@ -11,45 +11,51 @@ enum BaturiteAnimatedLayer {
         let probe = canvas
         let aboveRidge: (Int, Int) -> Bool = { px, py in let p = probe.point(px: px, py: py); return p.y < G.ridge(p.x) }
 
-        if night > 0.2 {
-            var random = SceneRandom(seed: 4)
-            for i in 0..<40 {
-                let (x, y, speed) = (random.next() * G.width, random.next() * (70 + G.skyLift) - G.skyLift, 0.6 + random.next())
-                if sin(t * speed + Double(i)) > -0.2 {
-                    canvas.rect(x: x, y: y, width: 1.4, height: 1.4, SceneRGB(hex: 0xF5F0DC), alpha: night, clip: aboveRidge)
-                }
-            }
-        }
+        BaturiteAmbient.stars(on: &canvas, night: night, time: t, clip: aboveRidge)
         clouds(state, sky: sky, time: t, clip: aboveRidge, &canvas)
-        for y in stride(from: 118.0, to: 154, by: 3) {
-            canvas.rect(x: 337 + (sin(y * 0.7 + t * 6) * 1.2).rounded(), y: y, width: 2.4, height: 2.4,
-                        BaturitePalette.lit(.water, by: state.light, fire: state.fire))
-        }
+        BaturiteAmbient.birds(on: &canvas, night: night, time: t, color: sky.top.mixed(with: SceneRGB(hex: 0x1E1A1C), by: 0.75))
+        BaturiteAmbient.waterfall(on: &canvas, state: state, time: t)
         mist(state, sky: sky, time: t, &canvas)
-        BaturiteFire.draw(on: &canvas, state: state, time: t, skyHorizon: sky.horizon)
+        BaturiteFire.draw(on: &canvas, state: state, time: t, skyHorizon: sky.horizon, night: night)
+        BaturiteAmbient.fireflies(on: &canvas, night: night, time: t, fire: state.fire)
     }
 
     static func front(for state: SceneState, time t: Double, canvas: inout PixelCanvas) {
         let night = BaturitePalette.nightness(hour: state.hour)
-        let carX = 186 - (t * 6).truncatingRemainder(dividingBy: 140)
-        canvas.rect(x: carX, y: 310 + (186 - carX) * 2.9, width: 8, height: 5, SceneRGB(hex: 0xC42828))
+        car(on: &canvas, night: night, time: t)
         BaturiteFestivities.draw(on: &canvas, state: state, time: t, night: night)
     }
 
+    /// A small red car driving down the road out of the plaza, its headlights on after dark.
+    private static func car(on canvas: inout PixelCanvas, night: Double, time t: Double) {
+        let travel = (t * 6).truncatingRemainder(dividingBy: 140)
+        let p = canvas.snapped(x: 186 - travel, y: 310 + travel * 2.9)
+        canvas.rect(x: p.x, y: p.y + 2, width: 9, height: 4, SceneRGB(hex: 0xC42828))
+        canvas.rect(x: p.x + 2, y: p.y, width: 5, height: 2.4, SceneRGB(hex: 0x8E1C1C))
+        canvas.rect(x: p.x + 3, y: p.y + 0.4, width: 3, height: 1.6, SceneRGB(hex: 0x9CC6E0).mixed(with: SceneRGB(hex: 0x202830), by: night))
+        if night > 0.4 {
+            canvas.rect(x: p.x - 1, y: p.y + 3, width: 1.6, height: 1.6, BaturitePalette.lamp)
+            canvas.polygon([(p.x - 1, p.y + 3), (p.x - 14, p.y + 12), (p.x - 4, p.y + 15)], BaturitePalette.lamp, alpha: 0.22 * night)
+        }
+    }
+
+    /// Puffy clouds drifting a pixel at a time: a shaded body with lit lobes on top.
     private static func clouds(_ state: SceneState, sky: (top: SceneRGB, horizon: SceneRGB), time t: Double,
                                clip: @escaping (Int, Int) -> Bool, _ canvas: inout PixelCanvas) {
         let rainy = state.season == .rainy
         let shade = SceneRGB(red: min(state.light.tint.red, 1), green: min(state.light.tint.green, 1), blue: min(state.light.tint.blue, 1))
         let tinted: (SceneRGB) -> SceneRGB = { SceneRGB(red: $0.red * shade.red, green: $0.green * shade.green, blue: $0.blue * shade.blue) }
-        let light = tinted(SceneRGB(hex: 0xFFFFFF).mixed(with: sky.horizon, by: 0.2))
-        let heavy = tinted((rainy ? SceneRGB(hex: 0x969AA0) : SceneRGB(hex: 0xFAFAF8)).mixed(with: sky.top, by: 0.35))
-        for i in 0..<(rainy ? 5 : 2) {
-            let length = 90 + Double((i * 37) % 70)
-            let x = (Double(i * 97) + t * (2 + Double(i) * 0.6)).truncatingRemainder(dividingBy: G.width + length + 40) - length - 20
-            let y = 16 + Double((i * 23) % 40)
-            let color = i % 2 == 1 ? heavy : light
-            canvas.ellipse(x: x + length / 2, y: y + 4.5, radiusX: length / 2, radiusY: 4.5, color, clip: clip)
-            canvas.ellipse(x: x + length * 0.45, y: y - 1.5, radiusX: length * 0.25, radiusY: 5, color, clip: clip)
+        let lit = tinted((rainy ? SceneRGB(hex: 0xC4C8CC) : SceneRGB(hex: 0xFFFFFF)).mixed(with: sky.horizon, by: 0.15))
+        let under = tinted((rainy ? SceneRGB(hex: 0x8A8E96) : SceneRGB(hex: 0xDCE2EA)).mixed(with: sky.top, by: 0.4))
+        for i in 0..<(rainy ? 5 : 3) {
+            let length = 70 + Double((i * 37) % 60)
+            let drift = (Double(i * 97) + t * (2 + Double(i) * 0.6)).truncatingRemainder(dividingBy: G.width + length + 40) - length - 20
+            let p = canvas.snapped(x: drift, y: 16 + Double((i * 23) % 40))
+            let (x, y) = p
+            canvas.ellipse(x: x + length / 2, y: y + 5, radiusX: length / 2, radiusY: 4, under, clip: clip)
+            canvas.ellipse(x: x + length * 0.35, y: y + 1, radiusX: length * 0.2, radiusY: 5, lit, clip: clip)
+            canvas.ellipse(x: x + length * 0.6, y: y + 2, radiusX: length * 0.16, radiusY: 4, lit, clip: clip)
+            canvas.ellipse(x: x + length / 2, y: y + 4, radiusX: length * 0.42, radiusY: 2.6, lit, clip: clip)
         }
     }
 
@@ -61,8 +67,9 @@ enum BaturiteAnimatedLayer {
         let color = SceneRGB(hex: 0xF4F4F0).mixed(with: sky.horizon, by: 0.25)
         let bands: [(y: Double, x0: Double, length: Double)] = [(84, 40, 180), (116, 210, 160), (142, 20, 120)]
         for (i, band) in bands.enumerated() {
-            let x = (band.x0 + t * (3 + Double(i))).truncatingRemainder(dividingBy: G.width + band.length + 40) - band.length - 20
-            canvas.ellipse(x: x + band.length / 2, y: band.y + 3.5, radiusX: band.length / 2, radiusY: 3.5, color, alpha: min(1, amount * 1.2))
+            let drift = (band.x0 + t * (3 + Double(i))).truncatingRemainder(dividingBy: G.width + band.length + 40) - band.length - 20
+            let p = canvas.snapped(x: drift, y: band.y)
+            canvas.ellipse(x: p.x + band.length / 2, y: p.y + 3.5, radiusX: band.length / 2, radiusY: 3.5, color, alpha: min(1, amount * 1.2))
         }
     }
 }

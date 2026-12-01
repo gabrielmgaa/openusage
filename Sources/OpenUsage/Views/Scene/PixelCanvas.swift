@@ -31,6 +31,12 @@ struct PixelCanvas: Equatable, Sendable {
         ((Double(px) + 0.5) / scale, (Double(py) + 0.5) / scale - lift)
     }
 
+    /// A moving shape's position rounded to whole pixels, so it steps one pixel at a time instead of its edge
+    /// shimmering through partial coverage every frame.
+    func snapped(x: Double, y: Double) -> (x: Double, y: Double) {
+        ((x * scale).rounded() / scale, ((y + lift) * scale).rounded() / scale - lift)
+    }
+
     private func pixelX(_ x: Double) -> Double { x * scale }
     private func pixelY(_ y: Double) -> Double { (y + lift) * scale }
 
@@ -46,13 +52,18 @@ struct PixelCanvas: Equatable, Sendable {
         let a = min(alpha, 1)
         let below = Double(pixels[i + 3]) / 255
         let out = a + below * (1 - a)
-        let channels = [color.red, color.green, color.blue]
-        for c in 0..<3 {
-            let top = min(max(channels[c], 0), 1) * 255
-            let mixed = out > 0 ? (top * a + Double(pixels[i + c]) * below * (1 - a)) / out : 0
-            pixels[i + c] = UInt8(min(max(mixed.rounded(), 0), 255))
+        // No array per pixel: this runs for every pixel of every frame.
+        func mix(_ channel: Double, _ old: UInt8) -> UInt8 {
+            let top = min(max(channel, 0), 1) * 255
+            let mixed = out > 0 ? (top * a + Double(old) * below * (1 - a)) / out : 0
+            return UInt8(min(max(mixed.rounded(), 0), 255))
         }
-        pixels[i + 3] = UInt8((out * 255).rounded())
+        pixels.withUnsafeMutableBufferPointer { p in
+            p[i] = mix(color.red, p[i])
+            p[i + 1] = mix(color.green, p[i + 1])
+            p[i + 2] = mix(color.blue, p[i + 2])
+            p[i + 3] = UInt8((out * 255).rounded())
+        }
     }
 
     /// Fills the whole canvas, the lifted sky included.
@@ -111,8 +122,10 @@ struct PixelCanvas: Equatable, Sendable {
         }
     }
 
-    /// A closed polygon in logical points, filled even-odd, its edge pixels blended by coverage.
-    mutating func polygon(_ points: [(x: Double, y: Double)], _ color: SceneRGB, alpha: Double = 1,
+    /// A closed polygon in logical points, filled even-odd, its edge pixels blended by coverage. A `hard` polygon
+    /// takes each pixel at least half covered and drops the rest, for small sprites such as flames that would
+    /// otherwise be all soft edge.
+    mutating func polygon(_ points: [(x: Double, y: Double)], _ color: SceneRGB, alpha: Double = 1, hard: Bool = false,
                           clip: ((Int, Int) -> Bool)? = nil) {
         guard points.count > 2 else { return }
         let scaled = points.map { (pixelX($0.x), pixelY($0.y)) }
@@ -149,18 +162,24 @@ struct PixelCanvas: Equatable, Sendable {
                 }
             }
             guard touched.0 <= touched.1 else { continue }
-            for px in touched.0...touched.1 where coverage[px] > 0.001 && (clip?(px, py) ?? true) {
-                blend(x: px, y: py, color, alpha: alpha * min(coverage[px], 1))
+            for px in touched.0...touched.1 where coverage[px] > (hard ? 0.5 : 0.001) && (clip?(px, py) ?? true) {
+                blend(x: px, y: py, color, alpha: hard ? alpha : alpha * min(coverage[px], 1))
             }
         }
     }
 
     /// Premultiplied RGBA, the layout `CGImage` wants.
     var premultipliedPixels: [UInt8] {
+        // Integer math, and transparent or opaque pixels are skipped: the moving layers are mostly empty, and this
+        // runs for them every frame.
         var out = pixels
-        for i in stride(from: 0, to: out.count, by: 4) {
-            let a = Double(out[i + 3]) / 255
-            for c in 0..<3 { out[i + c] = UInt8((Double(out[i + c]) * a).rounded()) }
+        out.withUnsafeMutableBufferPointer { p in
+            for i in stride(from: 0, to: p.count, by: 4) {
+                let a = UInt32(p[i + 3])
+                if a == 255 { continue }
+                if a == 0 { p[i] = 0; p[i + 1] = 0; p[i + 2] = 0; continue }
+                for c in 0..<3 { p[i + c] = UInt8((UInt32(p[i + c]) * a + 127) / 255) }
+            }
         }
         return out
     }

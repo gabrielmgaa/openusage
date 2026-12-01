@@ -47,6 +47,10 @@ Everything that changes happens inside the scene:
   used, a blaze from 95%, and once it is used up the fire is out and the burnt slope keeps smoking. With
   nothing pinned, or only values without a limit, there is no fire.
 
+Small life runs through it: stars twinkle and a shooting star crosses now and then, birds fly by day,
+fireflies blink over the forest at night, the waterfall falls, and a car with its lights on drives out of the
+plaza after dark. Moving things step a whole pixel at a time, so nothing shimmers.
+
 The scene moves only while the panel is open, and stays still with Reduce Animations, Reduce Motion or Low
 Power Mode on.
 
