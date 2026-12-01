@@ -28,6 +28,9 @@ final class BaturiteSceneRenderer {
     private(set) var staticRenderCount = 0
     private var cachedKey: StaticKey?
     private var cached: (background: PixelCanvas, foreground: PixelCanvas)?
+    /// The two moving layers' buffers, wiped and drawn into again each frame instead of allocated anew.
+    private var reusableBehind: PixelCanvas?
+    private var reusableFront: PixelCanvas?
 
     /// The pixel grid for a panel of `width` × `height` points.
     nonisolated static func gridSize(width: Double, height: Double) -> (width: Int, height: Int) {
@@ -37,12 +40,25 @@ final class BaturiteSceneRenderer {
     func frame(for state: SceneState, width: Int, height: Int, time: Double) -> Frame {
         let layers = staticLayers(for: state, width: width, height: height)
         let scale = Double(width) / BaturiteGeometry.width
-        var behind = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
-        var front = PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
+        var behind = clearedCanvas(reusing: &reusableBehind, width: width, height: height, scale: scale)
+        var front = clearedCanvas(reusing: &reusableFront, width: width, height: height, scale: scale)
         let stepped = steppedState(state)
         BaturiteAnimatedLayer.behind(for: stepped, time: time, canvas: &behind)
         BaturiteAnimatedLayer.front(for: stepped, time: time, canvas: &front)
+        (reusableBehind, reusableFront) = (behind, front)
         return Frame(background: layers.background, behind: behind, foreground: layers.foreground, front: front)
+    }
+
+    /// The stored canvas wiped clean, or a new one when the grid changed. Taking it out of its slot first leaves the
+    /// buffer with one owner, so wiping it copies nothing.
+    private func clearedCanvas(reusing slot: inout PixelCanvas?, width: Int, height: Int, scale: Double) -> PixelCanvas {
+        guard var canvas = slot, canvas.width == width, canvas.height == height, canvas.scale == scale else {
+            slot = nil
+            return PixelCanvas(width: width, height: height, scale: scale, lift: BaturiteGeometry.skyLift)
+        }
+        slot = nil
+        canvas.clear()
+        return canvas
     }
 
     func staticLayers(for state: SceneState, width: Int, height: Int) -> (background: PixelCanvas, foreground: PixelCanvas) {

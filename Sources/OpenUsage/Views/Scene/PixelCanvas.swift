@@ -168,19 +168,33 @@ struct PixelCanvas: Equatable, Sendable {
         }
     }
 
-    /// Premultiplied RGBA, the layout `CGImage` wants.
-    var premultipliedPixels: [UInt8] {
-        // Integer math, and transparent or opaque pixels are skipped: the moving layers are mostly empty, and this
-        // runs for them every frame.
-        var out = pixels
-        out.withUnsafeMutableBufferPointer { p in
-            for i in stride(from: 0, to: p.count, by: 4) {
-                let a = UInt32(p[i + 3])
-                if a == 255 { continue }
-                if a == 0 { p[i] = 0; p[i + 1] = 0; p[i + 2] = 0; continue }
-                for c in 0..<3 { p[i + c] = UInt8((UInt32(p[i + c]) * a + 127) / 255) }
+    /// Wipes the canvas to transparent, so a frame's buffer can be drawn into again.
+    mutating func clear() {
+        pixels.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+    }
+
+    /// Premultiplied RGBA, the layout `CGImage` wants, made in one pass over the pixels.
+    func premultipliedData() -> Data {
+        // Integer math, and transparent pixels are left as the zeros the data starts with: the moving layers are mostly
+        // empty, and this runs for them every frame.
+        var data = Data(count: pixels.count)
+        data.withUnsafeMutableBytes { rawOutput in
+            let output = rawOutput.bindMemory(to: UInt8.self)
+            pixels.withUnsafeBufferPointer { input in
+                for i in stride(from: 0, to: input.count, by: 4) {
+                    let alpha = UInt32(input[i + 3])
+                    switch alpha {
+                    case 0:
+                        break
+                    case 255:
+                        (output[i], output[i + 1], output[i + 2], output[i + 3]) = (input[i], input[i + 1], input[i + 2], 255)
+                    default:
+                        for channel in 0..<3 { output[i + channel] = UInt8((UInt32(input[i + channel]) * alpha + 127) / 255) }
+                        output[i + 3] = input[i + 3]
+                    }
+                }
             }
         }
-        return out
+        return data
     }
 }

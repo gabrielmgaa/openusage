@@ -167,7 +167,7 @@ final class BaturiteSceneImages {
 
 extension PixelCanvas {
     var cgImage: CGImage? {
-        guard let provider = CGDataProvider(data: Data(premultipliedPixels) as CFData),
+        guard let provider = CGDataProvider(data: premultipliedData() as CFData),
               let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         return CGImage(
             width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,

@@ -8,8 +8,8 @@ enum BaturiteAnimatedLayer {
     static func behind(for state: SceneState, time t: Double, canvas: inout PixelCanvas) {
         let night = BaturitePalette.nightness(hour: state.hour)
         let sky = BaturiteStaticLayer.skyColors(for: state)
-        let probe = canvas
-        let aboveRidge: (Int, Int) -> Bool = { px, py in let p = probe.point(px: px, py: py); return p.y < G.ridge(p.x) }
+        let skyClip = BaturiteSkyClip(width: canvas.width, scale: canvas.scale, lift: canvas.lift)
+        let aboveRidge: (Int, Int) -> Bool = { px, py in skyClip.isAboveRidge(px: px, py: py) }
 
         BaturiteAmbient.stars(on: &canvas, night: night, time: t, clip: aboveRidge)
         clouds(state, sky: sky, time: t, clip: aboveRidge, &canvas)
