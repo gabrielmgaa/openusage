@@ -86,8 +86,10 @@ first.
 - **While it runs.** The script flips the scene's two settings in the dev app and puts them back when it ends.
   Leave the Mac alone: a click outside the panel closes it, and a sleeping display ruins the numbers. Set
   `SHOTS_DIR` to save a screenshot of the panel per phase, to check each phase took effect.
-- **Noise.** Run it several times: WindowServer swings by tens of points between runs, so a change only counts
-  when it beats the spread of repeated runs of the same build.
+- **Noise.** CPU % is time on a core, so it triples depending on the core and clock the system picks (the same
+  scene read 2% to 7%); the script also prints cycles, instructions and POWER, and uses the median second to
+  ignore refresh bursts. Run it several times: a change only counts when it beats the spread of
+  repeated runs of the same build.
 
 ## Tips
 

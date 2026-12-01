@@ -52,15 +52,37 @@ ws_pid="$(pgrep -x WindowServer | head -n 1 || true)"
 
 # One sample per second of OpenUsage and of WindowServer, which composites the glass over the scene and so pays
 # part of its cost. top's first reading for a process covers its whole life, so it is dropped.
-# Prints "app_avg app_peak ws_avg ws_peak" (CPU %).
+# CPU % is time on a core, so it swings with the core type and clock the scheduler picks; cycles and instructions
+# count the work itself, and POWER is the Energy Impact Activity Monitor shows.
+# A refresh of the providers shows up as a one-second burst, so the median second is the steady cost of the scene.
+# Prints "app_cpu app_peak ws_cpu ws_peak app_mcycles app_minstrs app_power ws_mcycles ws_power app_median_mcycles
+# ws_median_mcycles": averages over the phase (peaks for CPU), cycles and instructions in millions per second.
 sample() {
     local pids=(-pid "$pid")
     [[ -n "$ws_pid" ]] && pids+=(-pid "$ws_pid")
-    top -l "$((PHASE_SECONDS + 1))" -s 1 "${pids[@]}" -stats pid,cpu \
+    top -l "$((PHASE_SECONDS + 1))" -s 1 "${pids[@]}" -stats pid,cpu,cycles,instrs,power \
         | awk -v app="$pid" -v ws="${ws_pid:-0}" '
-            $1 == app { if (seenApp++) { a += $2; if ($2 > ap) ap = $2; an++ } }
-            $1 == ws  { if (seenWs++)  { w += $2; if ($2 > wp) wp = $2; wn++ } }
-            END { printf "%.2f %.2f %.2f %.2f\n", an ? a / an : 0, ap, wn ? w / wn : 0, wp }'
+            function number(text,   unit) {
+                unit = substr(text, length(text))
+                if (unit == "K") return text * 1e3
+                if (unit == "M") return text * 1e6
+                if (unit == "G" || unit == "B") return text * 1e9
+                return text + 0
+            }
+            function median(values, count,   i, j, held) {
+                for (i = 2; i <= count; i++) {
+                    held = values[i]
+                    for (j = i - 1; j >= 1 && values[j] > held; j--) values[j + 1] = values[j]
+                    values[j + 1] = held
+                }
+                return count % 2 ? values[(count + 1) / 2] : (values[count / 2] + values[count / 2 + 1]) / 2
+            }
+            $1 == app { if (seenApp++) { a += $2; if ($2 > ap) ap = $2; ac += number($3); ai += number($4); apw += $5; an++; appCycles[an] = number($3) } }
+            $1 == ws  { if (seenWs++)  { w += $2; if ($2 > wp) wp = $2; wc += number($3); wpw += $5; wn++; wsCycles[wn] = number($3) } }
+            END { printf "%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f\n",
+                an ? a / an : 0, ap, wn ? w / wn : 0, wp, an ? ac / an / 1e6 : 0, an ? ai / an / 1e6 : 0,
+                an ? apw / an : 0, wn ? wc / wn / 1e6 : 0, wn ? wpw / wn : 0,
+                an ? median(appCycles, an) / 1e6 : 0, wn ? median(wsCycles, wn) / 1e6 : 0 }'
 }
 
 phase() {
@@ -80,11 +102,11 @@ footer() { echo "- Measured $(date "+%Y-%m-%d %H:%M"), $PHASE_SECONDS s per phas
 
 run_guided() {
     echo "Measuring OpenUsage (pid $pid). Don't touch the panel while a phase samples." >&2
-    read -r closed_cpu closed_peak closed_ws closed_ws_peak < <(phase "Phase 1 of 3: panel closed" \
+    read -r closed_cpu closed_peak closed_ws closed_ws_peak _ < <(phase "Phase 1 of 3: panel closed" \
         "Close the OpenUsage panel and leave it closed.")
-    read -r off_cpu off_peak off_ws off_ws_peak < <(phase "Phase 2 of 3: panel open, scene off" \
+    read -r off_cpu off_peak off_ws off_ws_peak _ < <(phase "Phase 2 of 3: panel open, scene off" \
         "Settings › Scene: turn Baturité Scene off. Then open the panel on the dashboard and leave it open.")
-    read -r on_cpu on_peak on_ws on_ws_peak < <(phase "Phase 3 of 3: panel open, scene on" \
+    read -r on_cpu on_peak on_ws on_ws_peak _ < <(phase "Phase 3 of 3: panel open, scene on" \
         "Turn Baturité Scene on. Then open the panel on the dashboard and leave it open.")
 
     local open_delta ws_delta
@@ -192,42 +214,69 @@ unattended_phase() {
     sample
 }
 
-# One line per phase for the loop to parse.
-machine_line() { echo "ENERGY_PHASE name=$1 app_avg_cpu=$2 app_peak_cpu=$3 ws_avg_cpu=$4 ws_peak_cpu=$5"; }
+# The names of the numbers sample prints, in order.
+METRIC_NAMES=(app_cpu app_peak ws_cpu ws_peak app_mcycles app_minstrs app_power ws_mcycles ws_power app_median_mcycles ws_median_mcycles)
+
+# One named number out of a line sample printed: metric app_cpu "$line".
+metric() {
+    local index
+    for index in "${!METRIC_NAMES[@]}"; do
+        if [[ "${METRIC_NAMES[$index]}" == "$1" ]]; then
+            awk -v column="$((index + 1))" '{ print $column }' <<<"$2"
+            return
+        fi
+    done
+    echo "unknown metric '$1'" >&2
+    return 1
+}
+
+# One line per phase for the loop to parse: every metric as name=value.
+machine_line() {
+    local line="ENERGY_PHASE name=$1" name
+    for name in "${METRIC_NAMES[@]}"; do line+=" $name=$(metric "$name" "$2")"; done
+    echo "$line"
+}
+
+phase_row() {
+    echo "| $1 | $(metric app_cpu "$2") | $(metric app_peak "$2") | $(metric app_median_mcycles "$2") | $(metric app_power "$2") | $(metric ws_cpu "$2") | $(metric ws_peak "$2") | $(metric ws_median_mcycles "$2") |"
+}
+
+TABLE_HEADER='| Phase | OpenUsage CPU % | peak | median Mcycles/s | POWER | WindowServer CPU % | peak | median Mcycles/s |
+|---|---|---|---|---|---|---|---|'
 
 run_auto() {
     prepare_unattended_run
     echo "Measuring the energy probe build of OpenUsage (pid $pid). Leave the Mac alone while it runs." >&2
-    read -r off_cpu off_peak off_ws off_ws_peak < <(unattended_phase "open-scene-off" off open)
-    read -r still_cpu still_peak still_ws still_ws_peak < <(unattended_phase "open-scene-still" still open)
-    read -r moving_cpu moving_peak moving_ws moving_ws_peak < <(unattended_phase "open-scene-moving" moving open)
+    local off still moving
+    off="$(unattended_phase "open-scene-off" off open)"
+    still="$(unattended_phase "open-scene-still" still open)"
+    moving="$(unattended_phase "open-scene-moving" moving open)"
 
     local open_delta animation_delta ws_delta
-    open_delta="$(difference "$moving_cpu" "$off_cpu")"
-    animation_delta="$(difference "$moving_cpu" "$still_cpu")"
-    ws_delta="$(difference "$moving_ws" "$still_ws")"
+    open_delta="$(difference "$(metric app_cpu "$moving")" "$(metric app_cpu "$off")")"
+    animation_delta="$(difference "$(metric app_cpu "$moving")" "$(metric app_cpu "$still")")"
+    ws_delta="$(difference "$(metric ws_cpu "$moving")" "$(metric ws_cpu "$still")")"
 
     cat <<EOF
 
-| Phase | OpenUsage avg CPU % | OpenUsage peak | WindowServer avg CPU % | WindowServer peak |
-|---|---|---|---|---|
-| Panel open, scene off | $off_cpu | $off_peak | $off_ws | $off_ws_peak |
-| Panel open, scene still | $still_cpu | $still_peak | $still_ws | $still_ws_peak |
-| Panel open, scene moving | $moving_cpu | $moving_peak | $moving_ws | $moving_ws_peak |
+$TABLE_HEADER
+$(phase_row "Panel open, scene off" "$off")
+$(phase_row "Panel open, scene still" "$still")
+$(phase_row "Panel open, scene moving" "$moving")
 
 - Open: the scene adds $open_delta CPU points on average over scene off (budget ≤ +$OPEN_BUDGET): $(verdict "$open_delta" "$OPEN_BUDGET").
 - Animation: moving costs $animation_delta CPU points over still in the app and $ws_delta in WindowServer.
 $(footer)
 
 EOF
-    machine_line off "$off_cpu" "$off_peak" "$off_ws" "$off_ws_peak"
-    machine_line still "$still_cpu" "$still_peak" "$still_ws" "$still_ws_peak"
-    machine_line moving "$moving_cpu" "$moving_peak" "$moving_ws" "$moving_ws_peak"
+    machine_line off "$off"
+    machine_line still "$still"
+    machine_line moving "$moving"
 
     # Moving must cost more than holding still, or the phases did not take effect (a click closed the panel, the
     # settings did not reach the app).
-    if ! awk -v moving="$moving_cpu" -v still="$still_cpu" 'BEGIN { exit !(moving > still) }'; then
-        echo "SUSPECT RUN: scene moving ($moving_cpu%) did not cost more than scene still ($still_cpu%); the phases may not have applied." >&2
+    if ! awk -v moving="$(metric app_median_mcycles "$moving")" -v still="$(metric app_median_mcycles "$still")" 'BEGIN { exit !(moving > still) }'; then
+        echo "SUSPECT RUN: the scene moving did not use more cycles than the scene still; the phases may not have applied." >&2
         exit 3
     fi
 }
@@ -235,25 +284,25 @@ EOF
 run_closed() {
     prepare_unattended_run
     echo "Measuring the energy probe build of OpenUsage with the panel closed (pid $pid)." >&2
-    read -r off_cpu off_peak off_ws off_ws_peak < <(unattended_phase "closed-scene-off" off closed)
-    read -r on_cpu on_peak on_ws on_ws_peak < <(unattended_phase "closed-scene-on" moving closed)
+    local off on
+    off="$(unattended_phase "closed-scene-off" off closed)"
+    on="$(unattended_phase "closed-scene-on" moving closed)"
 
     local closed_delta
-    closed_delta="$(difference "$on_cpu" "$off_cpu")"
+    closed_delta="$(difference "$(metric app_cpu "$on")" "$(metric app_cpu "$off")")"
 
     cat <<EOF
 
-| Phase | OpenUsage avg CPU % | OpenUsage peak | WindowServer avg CPU % | WindowServer peak |
-|---|---|---|---|---|
-| Panel closed, scene off | $off_cpu | $off_peak | $off_ws | $off_ws_peak |
-| Panel closed, scene on | $on_cpu | $on_peak | $on_ws | $on_ws_peak |
+$TABLE_HEADER
+$(phase_row "Panel closed, scene off" "$off")
+$(phase_row "Panel closed, scene on" "$on")
 
 - Closed: the scene adds $closed_delta CPU points on average (budget ≤ +$CLOSED_BUDGET): $(verdict "$closed_delta" "$CLOSED_BUDGET").
 $(footer)
 
 EOF
-    machine_line closed-off "$off_cpu" "$off_peak" "$off_ws" "$off_ws_peak"
-    machine_line closed-on "$on_cpu" "$on_peak" "$on_ws" "$on_ws_peak"
+    machine_line closed-off "$off"
+    machine_line closed-on "$on"
 }
 
 case "$MODE" in
