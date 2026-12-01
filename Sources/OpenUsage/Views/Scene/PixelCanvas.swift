@@ -46,24 +46,40 @@ struct PixelCanvas: Equatable, Sendable {
         return (pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3])
     }
 
+    /// A color with its channels clamped to 0...1 and scaled to 0...255, worked out once per shape, not per pixel.
+    private struct PaintColor {
+        let red: Double
+        let green: Double
+        let blue: Double
+
+        init(_ color: SceneRGB) {
+            red = min(max(color.red, 0), 1) * 255
+            green = min(max(color.green, 0), 1) * 255
+            blue = min(max(color.blue, 0), 1) * 255
+        }
+    }
+
     mutating func blend(x: Int, y: Int, _ color: SceneRGB, alpha: Double = 1) {
         guard x >= 0, y >= 0, x < width, y < height, alpha > 0 else { return }
+        let paint = PaintColor(color)
         let i = (y * width + x) * 4
+        pixels.withUnsafeMutableBufferPointer { Self.blend(into: $0, at: i, paint, alpha: alpha) }
+    }
+
+    /// Lays `paint` over the pixel at byte offset `i`. Shapes call this for every pixel they cover, from inside one
+    /// pass over the buffer: reaching the array afresh for each pixel was a third of a frame's cost.
+    private static func blend(into pixels: UnsafeMutableBufferPointer<UInt8>, at i: Int, _ paint: PaintColor, alpha: Double) {
         let a = min(alpha, 1)
         let below = Double(pixels[i + 3]) / 255
         let out = a + below * (1 - a)
-        // No array per pixel: this runs for every pixel of every frame.
-        func mix(_ channel: Double, _ old: UInt8) -> UInt8 {
-            let top = min(max(channel, 0), 1) * 255
+        func mix(_ top: Double, _ old: UInt8) -> UInt8 {
             let mixed = out > 0 ? (top * a + Double(old) * below * (1 - a)) / out : 0
             return UInt8(min(max(mixed.rounded(), 0), 255))
         }
-        pixels.withUnsafeMutableBufferPointer { p in
-            p[i] = mix(color.red, p[i])
-            p[i + 1] = mix(color.green, p[i + 1])
-            p[i + 2] = mix(color.blue, p[i + 2])
-            p[i + 3] = UInt8((out * 255).rounded())
-        }
+        pixels[i] = mix(paint.red, pixels[i])
+        pixels[i + 1] = mix(paint.green, pixels[i + 1])
+        pixels[i + 2] = mix(paint.blue, pixels[i + 2])
+        pixels[i + 3] = UInt8((out * 255).rounded())
     }
 
     /// Fills the whole canvas, the lifted sky included.
@@ -74,13 +90,17 @@ struct PixelCanvas: Equatable, Sendable {
     /// A rectangle in logical points. A sliver thinner than a pixel still draws one pixel.
     mutating func rect(x: Double, y: Double, width w: Double, height h: Double, _ color: SceneRGB, alpha: Double = 1,
                        clip: ((Int, Int) -> Bool)? = nil) {
+        guard alpha > 0 else { return }
         let x0 = Int(pixelX(x).rounded(.down)), y0 = Int(pixelY(y).rounded(.down))
         let x1 = max(x0 + 1, Int(pixelX(x + w).rounded(.down))), y1 = max(y0 + 1, Int(pixelY(y + h).rounded(.down)))
         let (rows, columns) = ((max(y0, 0), min(y1, height)), (max(x0, 0), min(x1, width)))
         guard rows.0 < rows.1, columns.0 < columns.1 else { return }
-        for py in rows.0..<rows.1 {
-            for px in columns.0..<columns.1 where clip?(px, py) ?? true {
-                blend(x: px, y: py, color, alpha: alpha)
+        let (paint, canvasWidth) = (PaintColor(color), width)
+        pixels.withUnsafeMutableBufferPointer { buffer in
+            for py in rows.0..<rows.1 {
+                for px in columns.0..<columns.1 where clip?(px, py) ?? true {
+                    Self.blend(into: buffer, at: (py * canvasWidth + px) * 4, paint, alpha: alpha)
+                }
             }
         }
     }
@@ -92,26 +112,22 @@ struct PixelCanvas: Equatable, Sendable {
 
     mutating func ellipse(x cx: Double, y cy: Double, radiusX rx: Double, radiusY ry: Double, _ color: SceneRGB,
                           alpha: Double = 1, clip: ((Int, Int) -> Bool)? = nil) {
-        guard rx > 0, ry > 0 else { return }
+        guard rx > 0, ry > 0, alpha > 0 else { return }
         let (pcx, pcy, prx, pry) = (pixelX(cx), pixelY(cy), rx * scale, ry * scale)
         let n = Self.samples
         var drew = false
         let rows = (max(Int((pcy - pry).rounded(.down)), 0), min(Int((pcy + pry).rounded(.up)), height - 1))
         let columns = (max(Int((pcx - prx).rounded(.down)), 0), min(Int((pcx + prx).rounded(.up)), width - 1))
         if rows.0 <= rows.1, columns.0 <= columns.1 {
-            for py in rows.0...rows.1 {
-                for px in columns.0...columns.1 {
-                    var inside = 0
-                    for sy in 0..<n {
-                        let dy = (Double(py) + (Double(sy) + 0.5) / Double(n) - pcy) / pry
-                        for sx in 0..<n {
-                            let dx = (Double(px) + (Double(sx) + 0.5) / Double(n) - pcx) / prx
-                            if dx * dx + dy * dy <= 1 { inside += 1 }
-                        }
+            let (paint, canvasWidth) = (PaintColor(color), width)
+            pixels.withUnsafeMutableBufferPointer { buffer in
+                for py in rows.0...rows.1 {
+                    for px in columns.0...columns.1 {
+                        let inside = Self.samplesInside(px: px, py: py, center: (pcx, pcy), radius: (prx, pry))
+                        guard inside > 0, clip?(px, py) ?? true else { continue }
+                        Self.blend(into: buffer, at: (py * canvasWidth + px) * 4, paint, alpha: alpha * Double(inside) / Double(n * n))
+                        drew = true
                     }
-                    guard inside > 0, clip?(px, py) ?? true else { continue }
-                    blend(x: px, y: py, color, alpha: alpha * Double(inside) / Double(n * n))
-                    drew = true
                 }
             }
         }
@@ -122,24 +138,51 @@ struct PixelCanvas: Equatable, Sendable {
         }
     }
 
+    /// How many of the pixel's samples fall inside the ellipse. A pixel wholly inside or wholly outside is settled from
+    /// its corners (the ellipse is convex, and every sample lies within the pixel), with a margin far wider than
+    /// floating-point rounding; only the pixels the edge crosses are sampled one by one.
+    private static func samplesInside(px: Int, py: Int, center: (x: Double, y: Double), radius: (x: Double, y: Double)) -> Int {
+        let n = samples
+        let edges = (left: (Double(px) - center.x) / radius.x, right: (Double(px + 1) - center.x) / radius.x,
+                     top: (Double(py) - center.y) / radius.y, bottom: (Double(py + 1) - center.y) / radius.y)
+        let nearest = (x: edges.left > 0 ? edges.left : edges.right < 0 ? -edges.right : 0,
+                       y: edges.top > 0 ? edges.top : edges.bottom < 0 ? -edges.bottom : 0)
+        let margin = 1e-9
+        if nearest.x * nearest.x + nearest.y * nearest.y > 1 + margin { return 0 }
+        let farthest = (x: max(abs(edges.left), abs(edges.right)), y: max(abs(edges.top), abs(edges.bottom)))
+        if farthest.x * farthest.x + farthest.y * farthest.y < 1 - margin { return n * n }
+
+        var inside = 0
+        for sy in 0..<n {
+            let dy = (Double(py) + (Double(sy) + 0.5) / Double(n) - center.y) / radius.y
+            for sx in 0..<n {
+                let dx = (Double(px) + (Double(sx) + 0.5) / Double(n) - center.x) / radius.x
+                if dx * dx + dy * dy <= 1 { inside += 1 }
+            }
+        }
+        return inside
+    }
+
     /// A closed polygon in logical points, filled even-odd, its edge pixels blended by coverage. A `hard` polygon
     /// takes each pixel at least half covered and drops the rest, for small sprites such as flames that would
     /// otherwise be all soft edge.
     mutating func polygon(_ points: [(x: Double, y: Double)], _ color: SceneRGB, alpha: Double = 1, hard: Bool = false,
                           clip: ((Int, Int) -> Bool)? = nil) {
-        guard points.count > 2 else { return }
+        guard points.count > 2, alpha > 0 else { return }
         let scaled = points.map { (pixelX($0.x), pixelY($0.y)) }
         let minY = max(Int(scaled.map(\.1).min()!.rounded(.down)), 0)
         let maxY = min(Int(scaled.map(\.1).max()!.rounded(.up)), height - 1)
         guard minY <= maxY else { return }
         let n = Self.samples
-        var coverage = [Double](repeating: 0, count: width)
+        let (paint, canvasWidth) = (PaintColor(color), width)
+        var coverage = [Double](repeating: 0, count: canvasWidth)
+        var crossings: [Double] = []
         for py in minY...maxY {
             for i in coverage.indices { coverage[i] = 0 }
-            var touched = (width, -1)
+            var touched = (canvasWidth, -1)
             for sub in 0..<n {
                 let sy = Double(py) + (Double(sub) + 0.5) / Double(n)
-                var crossings: [Double] = []
+                crossings.removeAll(keepingCapacity: true)
                 for i in scaled.indices {
                     let (a, b) = (scaled[i], scaled[(i + 1) % scaled.count])
                     if (a.1 <= sy && b.1 > sy) || (b.1 <= sy && a.1 > sy) {
@@ -149,9 +192,9 @@ struct PixelCanvas: Equatable, Sendable {
                 crossings.sort()
                 var k = 0
                 while k + 1 < crossings.count {
-                    let (start, end) = (max(crossings[k], 0), min(crossings[k + 1], Double(width)))
+                    let (start, end) = (max(crossings[k], 0), min(crossings[k + 1], Double(canvasWidth)))
                     if start < end {
-                        let (first, last) = (Int(start.rounded(.down)), min(Int(end.rounded(.up)) - 1, width - 1))
+                        let (first, last) = (Int(start.rounded(.down)), min(Int(end.rounded(.up)) - 1, canvasWidth - 1))
                         for px in first...last {
                             let overlap = min(end, Double(px + 1)) - max(start, Double(px))
                             if overlap > 0 { coverage[px] += overlap / Double(n) }
@@ -162,8 +205,10 @@ struct PixelCanvas: Equatable, Sendable {
                 }
             }
             guard touched.0 <= touched.1 else { continue }
-            for px in touched.0...touched.1 where coverage[px] > (hard ? 0.5 : 0.001) && (clip?(px, py) ?? true) {
-                blend(x: px, y: py, color, alpha: hard ? alpha : alpha * min(coverage[px], 1))
+            pixels.withUnsafeMutableBufferPointer { buffer in
+                for px in touched.0...touched.1 where coverage[px] > (hard ? 0.5 : 0.001) && (clip?(px, py) ?? true) {
+                    Self.blend(into: buffer, at: (py * canvasWidth + px) * 4, paint, alpha: hard ? alpha : alpha * min(coverage[px], 1))
+                }
             }
         }
     }
