@@ -19,8 +19,9 @@ enum BaturiteStaticLayer {
     static func foreground(for state: SceneState, canvas: inout PixelCanvas) {
         let night = BaturitePalette.nightness(hour: state.hour) > 0.5
         town(state, night: night, &canvas)
-        plaza(state, night: night, &canvas)
         BaturiteBuildings.station(on: &canvas, state: state, night: night)
+        plaza(state, night: night, &canvas)
+        avenueFurniture(state, night: night, &canvas)
         BaturiteBuildings.matriz(on: &canvas, state: state, night: night)
         groundShade(state, &canvas)
     }
@@ -144,8 +145,7 @@ enum BaturiteStaticLayer {
         let walls: [BaturitePalette.Base] = [.wall, .wallPink, .wallYellow, .wall, .wallBlue]
         let glass = lit(.glass, state, boost: 0.9)
         for roof in G.roofs where !roof.isStreet && roof.y < canvas.logicalHeight {
-            let row = (roof.height - 5) / 0.9
-            let wallHeight = 3 + row * 0.8
+            let wallHeight = roof.wallHeight
             let wallTop = roof.y + roof.height
             let wall = lit(walls[Int(roof.lit * 97) % walls.count], state)
             canvas.rect(x: roof.x + 0.6, y: wallTop, width: roof.width - 1.2, height: wallHeight, wall)
@@ -168,24 +168,23 @@ enum BaturiteStaticLayer {
 
     /// The plaza before the Matriz: paving, garden beds, shade trees and lamp posts lit at night.
     private static func plaza(_ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {
-        canvas.rect(x: 150, y: 246, width: 210, height: 40, lit(.plaza, state))
-        for x in stride(from: 152.0, to: 360, by: 9) {
+        let plazaLeft = G.Plaza.left
+        canvas.rect(x: plazaLeft, y: G.Plaza.top, width: G.Plaza.right - plazaLeft, height: G.Plaza.bottom - G.Plaza.top, lit(.plaza, state))
+        for x in stride(from: plazaLeft + 2, to: G.Plaza.right, by: 9) {
             canvas.rect(x: x, y: 250, width: 0.9, height: 34, lit(.street, state, boost: 1.05), alpha: 0.5)
         }
-        for bed in [(154.0, 46.0), (292.0, 64.0)] {
+        for bed in [(plazaLeft + 4, 46.0), (plazaLeft + 142, 64.0)] {
             canvas.rect(x: bed.0, y: 266, width: bed.1, height: 7, lit(.forest, state))
             canvas.rect(x: bed.0, y: 272, width: bed.1, height: 1.4, lit(.churchWhite, state, boost: 0.9))
         }
-        canvas.rect(x: 150, y: 286, width: 222, height: 24, lit(.street, state))
-        canvas.polygon([(150, 310), (200, 310), (120, 540), (40, 540)], lit(.street, state))
-        canvas.rect(x: 236, y: 254, width: 6, height: 14, lit(.churchWhite, state))
-        canvas.rect(x: 238.2, y: 246, width: 1.6, height: 9, lit(.churchWhite, state))
-        for lamp in [168.0, 214.0, 270.0, 316.0, 352.0] {
+        avenueRoad(state, &canvas)
+        obelisk(x: plazaLeft + 86, state, &canvas)
+        for lamp in [plazaLeft + 18, plazaLeft + 64, plazaLeft + 120, plazaLeft + 166, plazaLeft + 202] {
             canvas.rect(x: lamp, y: 254, width: 1.2, height: 18, lit(.locomotive, state))
             canvas.rect(x: lamp - 1, y: 252, width: 3.2, height: 2.6, night ? BaturitePalette.lamp : lit(.churchWhite, state, boost: 0.8))
             if night { canvas.circle(x: lamp + 0.6, y: 254, radius: 7, BaturitePalette.lamp, alpha: 0.16) }
         }
-        for tree in [(160.0, 258.0, 8.0), (184.0, 261.0, 7.0), (300.0, 259.0, 8.0), (340.0, 260.0, 9.0)] {
+        for tree in [(plazaLeft + 10, 258.0, 8.0), (plazaLeft + 34, 261.0, 7.0), (plazaLeft + 150, 259.0, 8.0), (plazaLeft + 190, 260.0, 9.0)] {
             canvas.rect(x: tree.0 - 0.8, y: tree.1, width: 1.8, height: 12, lit(.trunk, state, boost: 0.8))
             canvas.ellipse(x: tree.0, y: tree.1 - 2, radiusX: tree.2, radiusY: tree.2 * 0.75, lit(.forest, state))
             canvas.ellipse(x: tree.0 - tree.2 * 0.25, y: tree.1 - 3.5, radiusX: tree.2 * 0.7, radiusY: tree.2 * 0.5, lit(.forestLight, state))
@@ -196,6 +195,66 @@ enum BaturiteStaticLayer {
             canvas.ellipse(x: 352 + cos(angle) * 16, y: 430 + sin(angle) * 8, radiusX: 14, radiusY: 3.5, lit(.palm, state))
         }
         canvas.rect(x: 351, y: 430, width: 3, height: 110, lit(.trunk, state))
+    }
+
+    private static func avenueOutline(from top: Double, to bottom: Double, margin: Double = 0) -> [(x: Double, y: Double)] {
+        let topReach = G.Avenue.halfWidth(at: top) + margin
+        let bottomReach = G.Avenue.halfWidth(at: bottom) + margin
+        let axis = G.Avenue.axisX
+        return [(axis - topReach, top), (axis + topReach, top), (axis + bottomReach, bottom), (axis - bottomReach, bottom)]
+    }
+
+    private static func avenueRoad(_ state: SceneState, _ canvas: inout PixelCanvas) {
+        let top = G.Avenue.apexY
+        let bottom = canvas.logicalHeight
+        canvas.polygon(avenueOutline(from: top, to: bottom, margin: 1.8), lit(.plaza, state, boost: 1.04))
+        canvas.polygon(avenueOutline(from: top, to: bottom), lit(.street, state, boost: 0.78))
+
+        var dashY = top + 8
+        var dashLength = 6.0
+        while dashY < bottom {
+            canvas.rect(x: G.Avenue.axisX - 0.6, y: dashY, width: 1.2, height: dashLength * 0.55, lit(.plaza, state))
+            dashY += dashLength
+            dashLength *= 1.12
+        }
+    }
+
+    private static func obelisk(x: Double, _ state: SceneState, _ canvas: inout PixelCanvas) {
+        canvas.rect(x: x - 4, y: 266, width: 8, height: 3, lit(.churchYellowShade, state))
+        canvas.rect(x: x - 3, y: 263, width: 6, height: 3, lit(.churchYellow, state))
+        canvas.polygon([(x - 1.8, 263), (x + 1.8, 263), (x + 1.1, 241), (x - 1.1, 241)], lit(.wall, state))
+        canvas.polygon([(x - 1.1, 241), (x + 1.1, 241), (x, 237)], lit(.wall, state, boost: 1.05))
+    }
+
+    private static func avenueFurniture(_ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {
+        let depths = stride(from: 300.0, to: canvas.logicalHeight, by: 46)
+        for (row, depth) in depths.enumerated() {
+            let size = 0.6 + (depth - G.Avenue.apexY) / 300
+            for (sideIndex, side) in [-1.0, 1.0].enumerated() {
+                let x = G.Avenue.axisX + side * (G.Avenue.halfWidth(at: depth) + 5 * size)
+                if (row + sideIndex).isMultiple(of: 2) {
+                    royalPalm(x: x, baseY: depth, size: size, state, &canvas)
+                } else {
+                    lampPost(x: x, baseY: depth, size: size, state, night: night, &canvas)
+                }
+            }
+        }
+    }
+
+    private static func royalPalm(x: Double, baseY: Double, size: Double, _ state: SceneState, _ canvas: inout PixelCanvas) {
+        let crownY = baseY - 34 * size
+        canvas.rect(x: x - 0.8 * size, y: crownY, width: 1.6 * size, height: 34 * size, lit(.trunk, state, boost: 1.1))
+        for (frondX, frondY) in [(-8.0, 2.5), (-4.5, 0.5), (0.0, -1.0), (4.5, 0.5), (8.0, 2.5)] {
+            canvas.ellipse(x: x + frondX * size, y: crownY + frondY * size, radiusX: 5.5 * size, radiusY: 1.5 * size, lit(.palm, state))
+        }
+        canvas.ellipse(x: x, y: crownY - 1.5 * size, radiusX: 3 * size, radiusY: 1.2 * size, lit(.palm, state, boost: 1.3))
+    }
+
+    private static func lampPost(x: Double, baseY: Double, size: Double, _ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {
+        canvas.rect(x: x - 0.5 * size, y: baseY - 18 * size, width: size, height: 18 * size, lit(.locomotive, state))
+        canvas.rect(x: x - 1.6 * size, y: baseY - 19.5 * size, width: 3.2 * size, height: 2.2 * size,
+                    night ? BaturitePalette.lamp : lit(.churchWhite, state, boost: 0.8))
+        if night { canvas.circle(x: x, y: baseY - 18 * size, radius: 8 * size, BaturitePalette.lamp, alpha: 0.16) }
     }
 
     /// The near town fades into shadow toward the panel's bottom, where the cards sit, so no bright empty ground

@@ -7,7 +7,7 @@ enum BaturiteBuildings {
 
     static func chapel(on canvas: inout PixelCanvas, state: SceneState, night: Bool) {
         let white = lit(.churchWhite, state)
-        let x = 176.0, y = G.ridge(176) - 1
+        let x = G.chapelX, y = G.ridge(G.chapelX) - 1
         canvas.rect(x: x - 4, y: y - 7, width: 8, height: 8, white)
         canvas.rect(x: x - 1, y: y - 13, width: 2, height: 7, white)
         canvas.rect(x: x - 3, y: y - 11, width: 6, height: 1.6, white)
@@ -184,16 +184,17 @@ enum BaturiteBuildings {
     }
 
     static func station(on canvas: inout PixelCanvas, state: SceneState, night: Bool) {
-        canvas.rect(x: 250, y: 330, width: 96, height: 46, lit(.coral, state))
-        canvas.rect(x: 250, y: 326, width: 96, height: 5, lit(.coralShade, state))
+        let stationLeft = 258.0, locomotiveLeft = 34.0
+        canvas.rect(x: stationLeft, y: 330, width: 96, height: 46, lit(.coral, state))
+        canvas.rect(x: stationLeft, y: 326, width: 96, height: 5, lit(.coralShade, state))
         for i in 0..<5 {
             let arch = night ? BaturitePalette.lamp : lit(.churchWhite, state)
-            canvas.rect(x: 257 + Double(i) * 18, y: 344, width: 8, height: 22, arch)
+            canvas.rect(x: stationLeft + 7 + Double(i) * 18, y: 344, width: 8, height: 22, arch)
         }
-        canvas.rect(x: 176, y: 368, width: 62, height: 10, lit(.rock, state))
-        canvas.rect(x: 180, y: 350, width: 46, height: 18, lit(.locomotive, state))
-        canvas.rect(x: 214, y: 338, width: 7, height: 14, lit(.locomotive, state))
-        canvas.rect(x: 180, y: 362, width: 46, height: 3, lit(.locomotiveRed, state))
+        canvas.rect(x: locomotiveLeft, y: 368, width: 62, height: 10, lit(.rock, state))
+        canvas.rect(x: locomotiveLeft + 4, y: 350, width: 46, height: 18, lit(.locomotive, state))
+        canvas.rect(x: locomotiveLeft + 38, y: 338, width: 7, height: 14, lit(.locomotive, state))
+        canvas.rect(x: locomotiveLeft + 4, y: 362, width: 46, height: 3, lit(.locomotiveRed, state))
     }
 
     /// A pointed bell dome: wide at the tower's top, curving in to a tip.

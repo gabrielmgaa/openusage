@@ -41,7 +41,16 @@ enum BaturiteGeometry {
 
     struct Crown { let x, y, size, tone, highlight: Double }
     struct House { let x, y, width: Double; let wall: Int; let lit: Double }
-    struct Roof { let x, y, width, height: Double; let tone: Int; let lit: Double; let isStreet: Bool }
+    struct Roof {
+        let x, y, width, height: Double
+        let tone: Int
+        let lit: Double
+        let isStreet: Bool
+        let row: Int
+
+        var wallHeight: Double { 3 + Double(row) * 0.8 }
+        var footY: Double { y + height + wallHeight }
+    }
 
     /// Tree crowns covering the serra, back to front.
     static let crowns: [Crown] = {
@@ -75,20 +84,48 @@ enum BaturiteGeometry {
             while x < 380 {
                 let width = 9 + random.next() * 12 + Double(row)
                 roofs.append(Roof(x: x, y: rowY, width: width, height: rowHeight, tone: Int(random.next() * 3),
-                                  lit: random.next(), isStreet: random.next() < 0.12))
+                                  lit: random.next(), isStreet: random.next() < 0.12, row: row))
                 x += width + (random.next() < 0.2 ? 6 + Double(row) : 1.5)
             }
         }
-        return roofs
+        return roofs.filter { !Avenue.covers($0) }
     }()
 
     /// The imperial palms around the Mosteiro: trunk x, crown y, trunk height.
-    static let palms: [(x: Double, crown: Double, height: Double)] = [(34, 112, 30), (52, 108, 34), (122, 114, 28), (140, 110, 32), (158, 115, 26)]
+    static let palms: [(x: Double, crown: Double, height: Double)] = [(34, 112, 30), (52, 108, 34), (122, 114, 28), (100, 110, 32), (112, 115, 26)]
 
     /// The Matriz's frame: towers on both sides, a scrolled pediment between them.
     enum Matriz {
-        static let left: Double = 196, right: Double = 286, bodyTop: Double = 150, base: Double = 246
+        static let left: Double = Avenue.axisX - 45, right: Double = Avenue.axisX + 45, bodyTop: Double = 150, base: Double = 246
         static let tower: Double = 22, towerTop: Double = 118, domeTip: Double = 96
+    }
+
+    static let chapelX: Double = 250
+
+    enum Avenue {
+        static let axisX: Double = 186
+        static let apexY: Double = Matriz.base
+        static let apexHalfWidth: Double = 7
+        static let halfWidthGrowth: Double = 0.6
+        static let sidewalkWidth: Double = 2.5
+        static let carLaneShare: Double = 0.45
+
+        static func halfWidth(at y: Double) -> Double { y < apexY ? 0 : apexHalfWidth + (y - apexY) * halfWidthGrowth }
+
+        static func carLane(at y: Double) -> Double { axisX + halfWidth(at: y) * carLaneShare }
+
+        static func covers(_ roof: Roof) -> Bool {
+            let reach = halfWidth(at: roof.footY)
+            guard reach > 0 else { return false }
+            let straddlesAxis = roof.x <= axisX && axisX <= roof.x + roof.width
+            let distanceToAxis = straddlesAxis ? 0 : min(abs(roof.x - axisX), abs(roof.x + roof.width - axisX))
+            return distanceToAxis < reach + sidewalkWidth
+        }
+    }
+
+    enum Plaza {
+        static let left: Double = Avenue.axisX - 105, right: Double = Avenue.axisX + 105
+        static let top: Double = Matriz.base, bottom: Double = 286
     }
 
     enum Mosteiro {

@@ -30,7 +30,9 @@ enum BaturiteAnimatedLayer {
     /// A small red car driving down the road out of the plaza, its headlights on after dark.
     private static func car(on canvas: inout PixelCanvas, night: Double, time t: Double) {
         let travel = (t * 6).truncatingRemainder(dividingBy: 140)
-        let p = canvas.snapped(x: 186 - travel, y: 310 + travel * 2.9)
+        let carHalfWidth = 4.5
+        let roadY = G.Avenue.apexY + 6 + travel * 2.9
+        let p = canvas.snapped(x: G.Avenue.carLane(at: roadY) - carHalfWidth, y: roadY)
         canvas.rect(x: p.x, y: p.y + 2, width: 9, height: 4, SceneRGB(hex: 0xC42828))
         canvas.rect(x: p.x + 2, y: p.y, width: 5, height: 2.4, SceneRGB(hex: 0x8E1C1C))
         canvas.rect(x: p.x + 3, y: p.y + 0.4, width: 3, height: 1.6, SceneRGB(hex: 0x9CC6E0).mixed(with: SceneRGB(hex: 0x202830), by: night))

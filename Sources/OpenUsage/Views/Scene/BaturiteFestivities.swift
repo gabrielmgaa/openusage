@@ -71,10 +71,12 @@ enum BaturiteFestivities {
         bunting(&canvas, colors: colors, time: t, lines: 3)
         let beat = BaturiteAmbient.step(t, fps: 8)
         let flicker = Double(Int(beat * 8) % 3) - 1
-        canvas.rect(x: 298, y: 270, width: 14, height: 3, BaturitePalette.Base.trunk.color)
-        canvas.rect(x: 300, y: 267, width: 10, height: 3, BaturitePalette.Base.burnt.color)
+        let bonfireLeft = G.Plaza.left + 148
+        canvas.rect(x: bonfireLeft, y: 270, width: 14, height: 3, BaturitePalette.Base.trunk.color)
+        canvas.rect(x: bonfireLeft + 2, y: 267, width: 10, height: 3, BaturitePalette.Base.burnt.color)
         for (i, color) in BaturitePalette.flameColors.reversed().prefix(3).enumerated() {
-            canvas.polygon([(300 + Double(i) * 1.5, 268), (305 + flicker, 253 + Double(i) * 4), (310 - Double(i) * 1.5, 268)], color, hard: true)
+            let (leftBase, tip, rightBase) = (bonfireLeft + 2 + Double(i) * 1.5, bonfireLeft + 7 + flicker, bonfireLeft + 12 - Double(i) * 1.5)
+            canvas.polygon([(leftBase, 268), (tip, 253 + Double(i) * 4), (rightBase, 268)], color, hard: true)
         }
         for lantern in 0..<3 {
             let rise = (t * 5 + Double(lantern) * 40).truncatingRemainder(dividingBy: 150)
@@ -104,7 +106,7 @@ enum BaturiteFestivities {
             canvas.rect(x: point.0, y: point.1, width: 1.8, height: 1.8, colors[i % 4])
         }
         // A tree in the plaza with blinking lights and a star.
-        let (tx, base) = (328.0, 284.0)
+        let (tx, base) = (G.Plaza.left + 178, 284.0)
         canvas.polygon([(tx - 13, base), (tx, base - 30), (tx + 13, base)], SceneRGB(hex: 0x1F6B3A), hard: true)
         canvas.polygon([(tx - 9, base - 12), (tx, base - 30), (tx + 9, base - 12)], SceneRGB(hex: 0x2F8A4A), hard: true)
         canvas.rect(x: tx - 1.5, y: base, width: 3, height: 3, BaturitePalette.Base.trunk.color)
@@ -113,8 +115,9 @@ enum BaturiteFestivities {
             canvas.rect(x: tx + col * (4 + row * 3), y: base - 22 + row * 7, width: 1.8, height: 1.8, colors[(i + 2) % 4])
         }
         star(&canvas, x: tx, y: base - 31, size: 3.4 + Double(beat % 2) * 0.6)
-        star(&canvas, x: 255, y: G.ridge(255) - 10, size: 6 + Double(beat % 2) * 0.8)
-        if night > 0.4 { canvas.circle(x: 255, y: G.ridge(255) - 10, radius: 12, SceneRGB(hex: 0xFFE26E), alpha: 0.12) }
+        let serraStarX = 300.0
+        star(&canvas, x: serraStarX, y: G.ridge(serraStarX) - 10, size: 6 + Double(beat % 2) * 0.8)
+        if night > 0.4 { canvas.circle(x: serraStarX, y: G.ridge(serraStarX) - 10, radius: 12, SceneRGB(hex: 0xFFE26E), alpha: 0.12) }
     }
 
     private static func star(_ canvas: inout PixelCanvas, x cx: Double, y cy: Double, size: Double) {
@@ -134,14 +137,14 @@ enum BaturiteFestivities {
         let beat = BaturiteAmbient.step(t, fps: 8)
         for line in 0..<3 {
             for i in 0..<30 {
-                let x = 146 + Double(i) * 7.5
+                let x = G.Plaza.left - 4 + Double(i) * 7.5
                 let y = 222 + Double(line) * 13 + sin(Double(i) / 29 * .pi) * 7 + sin(beat * 2 + Double(i + line * 3)) * 0.8
                 canvas.rect(x: x, y: y, width: 2, height: 1.6, colors[(i + line * 2) % colors.count])
             }
         }
         var random = SceneRandom(seed: 29)
         for i in 0..<46 {
-            let (x0, speed, offset) = (140 + random.next() * 232, 8 + random.next() * 8, random.next() * 120)
+            let (x0, speed, offset) = (G.Plaza.left - 10 + random.next() * 232, 8 + random.next() * 8, random.next() * 120)
             let fall = (beat * speed + offset).truncatingRemainder(dividingBy: 120)
             let p = canvas.snapped(x: x0 + sin(beat * 1.5 + Double(i)) * 4, y: 200 + fall)
             // Pieces turn as they fall: wide, then on edge.
@@ -156,7 +159,7 @@ enum BaturiteFestivities {
         let green = SceneRGB(hex: 0x009C3B), yellow = SceneRGB(hex: 0xFFDF00), blue = SceneRGB(hex: 0x002776)
         bunting(&canvas, colors: [green, yellow, green, yellow, blue], time: t, lines: 2)
         // The flag on a pole in the plaza, its cloth waving a pixel at a time.
-        let (poleX, poleTop) = (306.0, 226.0)
+        let (poleX, poleTop) = (G.Plaza.left + 156, 226.0)
         canvas.rect(x: poleX, y: poleTop, width: 1.4, height: 60, BaturitePalette.Base.churchWhite.color)
         let beat = BaturiteAmbient.step(t, fps: 6)
         let (w, h) = (24.0, 16.0)
@@ -181,7 +184,7 @@ enum BaturiteFestivities {
         let beat = Int(BaturiteAmbient.step(t, fps: 3) * 3)
         for line in 0..<2 {
             for i in 0..<24 where (i + beat) % 4 != 0 {
-                canvas.rect(x: 152 + Double(i) * 9, y: 228 + Double(line) * 16 + sin(Double(i) / 23 * .pi) * 5,
+                canvas.rect(x: G.Plaza.left + 2 + Double(i) * 9, y: 228 + Double(line) * 16 + sin(Double(i) / 23 * .pi) * 5,
                             width: 1.8, height: 1.8, colors[(i + line) % 2])
             }
         }
@@ -192,7 +195,7 @@ enum BaturiteFestivities {
         let beat = BaturiteAmbient.step(t, fps: 4)
         for line in 0..<lines {
             for i in 0..<26 {
-                let x = 150 + Double(i) * 8.5
+                let x = G.Plaza.left + Double(i) * 8.5
                 let y = 222 + Double(line) * 14 + sin(Double(i) / 25 * .pi) * 6 + sin(beat * 2 + Double(i + line)) * 0.6
                 canvas.polygon([(x, y), (x + 6, y), (x + 3, y + 5)], colors[(i + line) % colors.count], hard: true)
             }

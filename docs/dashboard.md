@@ -32,7 +32,7 @@ The ring center is always two short lines — a compact number on top and a quie
 
 While the scene is on (Settings › Scene), the dashboard shows Baturité in pixel art behind the cards: the
 serra with its chapel, the Mosteiro, the waterfall, the town with its houses, the white and yellow Matriz,
-the plaza with its trees and lamps, and the station. The list
+the plaza with its trees and lamps, the avenue that runs from the Matriz's door, and the station. The list
 opens on the time and the part of the day on open sky; Total Spend and the provider cards turn to dark glass
 over the town, which fades into shadow toward the bottom. Customize and Settings keep their plain background.
 
