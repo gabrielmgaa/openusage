@@ -79,7 +79,10 @@ enum MenuBarStripRenderer {
                                     width: pixel, height: pixel))
             }
         }
-        guard let drawn = context.makeImage() else { return strip }
+        guard let drawn = context.makeImage() else {
+            AppLog.error(.scene, "could not turn the menu bar flame drawing into an image; showing the strip without it")
+            return strip
+        }
         let image = NSImage(cgImage: drawn, size: NSSize(width: size.width, height: size.height))
         image.isTemplate = true
         image.accessibilityDescription = accessibilityText

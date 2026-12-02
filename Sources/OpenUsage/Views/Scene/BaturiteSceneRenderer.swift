@@ -81,7 +81,7 @@ final class BaturiteSceneRenderer {
 enum SceneAnimationPolicy {
     static let frameInterval: TimeInterval = 1.0 / 12
 
-    static func isAnimating(popoverShown: Bool, sceneEnabled: Bool, reduceMotion: Bool, lowPowerMode: Bool) -> Bool {
-        popoverShown && sceneEnabled && !reduceMotion && !lowPowerMode
+    static func isAnimating(popoverShown: Bool, reduceMotion: Bool, lowPowerMode: Bool) -> Bool {
+        popoverShown && !reduceMotion && !lowPowerMode
     }
 }

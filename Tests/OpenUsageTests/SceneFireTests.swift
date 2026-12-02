@@ -41,14 +41,16 @@ final class SceneFireTests: XCTestCase {
         }
     }
 
-    func testTheMenuBarFlameNeedsTheSceneOnAndUsageVisible() {
+    func testTheMenuBarFlameNeedsTheSceneOnAndAFireFromEightyPercent() {
         let blaze = SceneFire.blaze(intensity: 1)
-        XCTAssertTrue(blaze.showsMenuBarFlame(sceneEnabled: true, concealing: false))
-        XCTAssertFalse(blaze.showsMenuBarFlame(sceneEnabled: false, concealing: false), "the flame shows with the scene off")
-        XCTAssertFalse(blaze.showsMenuBarFlame(sceneEnabled: true, concealing: true), "the flame shows while usage is hidden for screen sharing")
-        XCTAssertFalse(SceneFire.calm.showsMenuBarFlame(sceneEnabled: true, concealing: false))
-        XCTAssertTrue(SceneFire(top: SceneFire.Reading(usedPercent: 80, isUsedUp: false)).showsMenuBarFlame(sceneEnabled: true, concealing: false), "no flame at 80%")
-        XCTAssertFalse(SceneFire(top: SceneFire.Reading(usedPercent: 79, isUsedUp: false)).showsMenuBarFlame(sceneEnabled: true, concealing: false), "a flame at 79%")
+        let atEightyPercent = SceneFire(top: SceneFire.Reading(usedPercent: 80, isUsedUp: false))
+        let belowEightyPercent = SceneFire(top: SceneFire.Reading(usedPercent: 79, isUsedUp: false))
+
+        XCTAssertTrue(blaze.showsMenuBarFlame(sceneEnabled: true))
+        XCTAssertFalse(blaze.showsMenuBarFlame(sceneEnabled: false), "the flame shows with the scene off")
+        XCTAssertFalse(SceneFire.calm.showsMenuBarFlame(sceneEnabled: true))
+        XCTAssertTrue(atEightyPercent.showsMenuBarFlame(sceneEnabled: true), "no flame at 80%")
+        XCTAssertFalse(belowEightyPercent.showsMenuBarFlame(sceneEnabled: true), "a flame at 79%")
     }
 }
 

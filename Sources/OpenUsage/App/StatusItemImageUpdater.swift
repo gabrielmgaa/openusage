@@ -70,9 +70,8 @@ final class StatusItemImageUpdater {
             groups: container.layout.pinnedGroups,
             data: { container.dataStore.data(for: $0) }
         )
-        let sceneEnabled = UserDefaults.standard.object(forKey: SceneSetting.key) as? Bool ?? SceneSetting.fallback
         content.flame = SceneFire.make(pinned: container.layout.pinnedGroups, data: { container.dataStore.data(for: $0) })
-            .showsMenuBarFlame(sceneEnabled: sceneEnabled, concealing: false)
+            .showsMenuBarFlame(sceneEnabled: SceneSetting.isEnabled)
         return MenuBarStripRenderer.image(for: content, style: container.layout.menuBarStyle)
             ?? MenuBarIcon.image
             ?? MenuBarStripRenderer.fallbackIcon

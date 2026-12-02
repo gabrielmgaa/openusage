@@ -409,12 +409,6 @@ struct DashboardView: View {
         return fromOffset + progress * (toOffset - fromOffset)
     }
 
-    /// Builds one screen: its scroll body wrapped in its own chrome. The chrome (top bar + footer) is
-    /// keyed off the per-page `screen`, not `layout.screen`, so a page always draws the bar its content
-    /// belongs to: the dashboard never grows a nav bar on its way out, and an incoming screen's title
-    /// arrives with it rather than a slide ahead of it. The soft scroll-edge styles and the pinned bars
-    /// attach to each page's scroll view (`PopoverScrollView`), the documented place for them. Identity
-    /// stays stable across the slide via the `ForEach` key in `modeBody`.
     @ViewBuilder
     private func screenView(_ screen: PopoverScreen, includeChrome: Bool = true) -> some View {
         if screen == .dashboard && sceneEnabled {
@@ -433,6 +427,12 @@ struct DashboardView: View {
         }
     }
 
+    /// Builds one screen: its scroll body wrapped in its own chrome. The chrome (top bar + footer) is
+    /// keyed off the per-page `screen`, not `layout.screen`, so a page always draws the bar its content
+    /// belongs to: the dashboard never grows a nav bar on its way out, and an incoming screen's title
+    /// arrives with it rather than a slide ahead of it. The soft scroll-edge styles and the pinned bars
+    /// attach to each page's scroll view (`PopoverScrollView`), the documented place for them. Identity
+    /// stays stable across the slide via the `ForEach` key in `modeBody`.
     @ViewBuilder
     private func chromedScreen(_ screen: PopoverScreen, includeChrome: Bool) -> some View {
         scrollBody(for: screen)

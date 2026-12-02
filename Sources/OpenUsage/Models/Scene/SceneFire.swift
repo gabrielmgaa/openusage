@@ -39,7 +39,7 @@ enum SceneFire: Hashable, Sendable {
 
     var isAlerting: Bool { self != .calm }
 
-    func showsMenuBarFlame(sceneEnabled: Bool, concealing: Bool) -> Bool {
-        sceneEnabled && !concealing && isAlerting
+    func showsMenuBarFlame(sceneEnabled: Bool) -> Bool {
+        sceneEnabled && isAlerting
     }
 }

@@ -52,7 +52,7 @@ final class BaturiteSceneNSView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     private var isAnimating: Bool {
-        SceneAnimationPolicy.isAnimating(popoverShown: isShown, sceneEnabled: true, reduceMotion: reduceMotion, lowPowerMode: lowPowerMode)
+        SceneAnimationPolicy.isAnimating(popoverShown: isShown, reduceMotion: reduceMotion, lowPowerMode: lowPowerMode)
     }
 
     func configure(fire: SceneFire, season: SceneSeasonSetting, isShown: Bool, reduceMotion: Bool) {
