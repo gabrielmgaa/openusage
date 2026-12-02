@@ -91,6 +91,21 @@ budget; on the heavy frame (night, fire at full blaze) it adds about +3.9, still
 adds nothing: 0.48% with it on, 1.66% with it off (the difference is bursts of the providers' own refresh, so the
 ~0.3% of block 5 is the app's background work, not the scene).
 
+**The avenue (3e1cce8), measured 2026-12-01 on AC power (33% to 39%, charging), 60 s per phase.**
+
+| Scene | App median Mcycles/s: off / still / moving | WindowServer median Mcycles/s: off / still / moving | Moving over off (CPU points) |
+|---|---|---|---|
+| Heavy (night, fire at full blaze) | 5.65 / 10.91 / 57.00 | 38.39 / 48.67 / 173.62 | +4.57 |
+| Calm day | 5.28 / 5.33 / 31.57 | 34.93 / 41.66 / 161.74 | +3.03 |
+
+The avenue changes only the still layers and the car's lane, so no new work per frame is expected. These numbers
+cannot confirm it. The moving medians are 8% above the table above on the heavy frame (57.0 against 52.6) and 36%
+above a calm-day run made earlier that evening on the previous build (31.6 against 23.2), but WindowServer fell from
+about 575 to about 170 between those sessions, so the machine was in another state, and the same avenue code read 27.4
+and 31.6 within an hour. Only an A/B of the previous build against this one, alternated in one session, would settle
+it. In the calm-day moving phase a one-second burst (peak 33.6%) inflates the mean CPU. A first run that began on
+battery and ended on AC was discarded, and so was one made in Low Power Mode, which freezes the scene.
+
 **Candidates that change the look (not on this branch, each on its own local branch, not pushed):**
 
 - 6. `energy/candidate-6-solid-card-fill`: the card is a dark wash (`0.07, 0.07, 0.09` at 0.80, then 0.92 in a second
