@@ -1,9 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The Baturité scene is drawn on a small pixel grid and reacts inside the landscape: the dry season browns the
-/// lower slope, the wildfire leaves burnt ground that grows with it and stays once it is out, and the town's
-/// windows light up at night. Its still parts are drawn once per change and reused.
 @MainActor
 final class BaturiteSceneRendererTests: XCTestCase {
     private let fortaleza = SceneTestCalendar()
@@ -14,7 +11,6 @@ final class BaturiteSceneRendererTests: XCTestCase {
         SceneState.make(now: fortaleza.date(2026, month, 20, hour, minute), calendar: fortaleza.calendar, fire: fire, season: season)
     }
 
-    /// Pixels of `colors`, optionally inside a region given in the scene's logical points.
     private func count(_ canvas: PixelCanvas, matching colors: [SceneRGB], belowY maxY: Double? = nil,
                        inside region: (x: ClosedRange<Double>, y: ClosedRange<Double>)? = nil) -> Int {
         let targets = Set(colors.map { [UInt8(($0.red * 255).rounded()), UInt8(($0.green * 255).rounded()), UInt8(($0.blue * 255).rounded())] })
@@ -116,7 +112,6 @@ final class BaturiteSceneRendererTests: XCTestCase {
     }
 }
 
-/// The popover's width in points, the width the scene is drawn for.
 private enum PanelWidth {
     static let points: Double = 320
 }

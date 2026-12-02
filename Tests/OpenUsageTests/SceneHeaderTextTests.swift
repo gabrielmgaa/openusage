@@ -1,7 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The header's caption names the part of the day, the town's date when there is one, and Baturité, in Portuguese.
 final class SceneHeaderTextTests: XCTestCase {
     private let fortaleza = SceneTestCalendar()
 

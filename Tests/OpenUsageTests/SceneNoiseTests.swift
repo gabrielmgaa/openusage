@@ -1,7 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The scene's randomness is seeded: the same seed lays out the same trees, houses and roofs on every launch.
 final class SceneNoiseTests: XCTestCase {
     func testTheSameSeedDrawsTheSameScene() {
         var first = SceneRandom(seed: 12), second = SceneRandom(seed: 12), other = SceneRandom(seed: 13)

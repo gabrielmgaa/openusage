@@ -89,7 +89,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func finishLaunching(isFreshInstall: Bool) async {
-        EnergyProbe.holdKeychainPopups()
         let showsWelcome = FirstLaunchSetup.isPending()
         // Nothing asks for Keychain access before the user picks providers on the welcome screen.
         if showsWelcome { KeychainAccessGuard.holdPopups() }
@@ -130,7 +129,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func startDashboard(_ container: AppContainer) {
         container.startRefreshing()
         statusItemController = StatusItemController(container: container, updater: updater)
-        EnergyProbe.startRemoteControl()
         let launchDurationMS = Int((ProcessInfo.processInfo.systemUptime - processStartedAt) * 1_000)
         AppLog.info(.lifecycle, "launch to status item ready: \(launchDurationMS) ms")
         // Starts background update checks (release build only; dormant under preview/`swift run`).

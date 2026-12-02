@@ -1,7 +1,5 @@
 import Foundation
 
-/// The parts of the scene that move, drawn each frame into two small transparent layers: `behind` goes under
-/// the town (stars, clouds, waterfall, morning mist, the wildfire), `front` over it (the car, the festivities).
 enum BaturiteAnimatedLayer {
     typealias G = BaturiteGeometry
 
@@ -27,7 +25,6 @@ enum BaturiteAnimatedLayer {
         BaturiteFestivities.draw(on: &canvas, state: state, time: t, night: night)
     }
 
-    /// A small red car driving down the road out of the plaza, its headlights on after dark.
     private static func car(on canvas: inout PixelCanvas, night: Double, time t: Double) {
         let travel = (t * 6).truncatingRemainder(dividingBy: 140)
         let carHalfWidth = 4.5
@@ -42,7 +39,6 @@ enum BaturiteAnimatedLayer {
         }
     }
 
-    /// Puffy clouds drifting a pixel at a time: a shaded body with lit lobes on top.
     private static func clouds(_ state: SceneState, sky: (top: SceneRGB, horizon: SceneRGB), time t: Double,
                                clip: @escaping (Int, Int) -> Bool, _ canvas: inout PixelCanvas) {
         let rainy = state.season == .rainy
@@ -62,7 +58,6 @@ enum BaturiteAnimatedLayer {
         }
     }
 
-    /// Morning mist crossing the serra; in the rains a thinner veil stays all day.
     private static func mist(_ state: SceneState, sky: (top: SceneRGB, horizon: SceneRGB), time t: Double, _ canvas: inout PixelCanvas) {
         let morning = max(0, 1 - abs(state.hour - 7) / 2.2) * (state.season == .rainy ? 1 : 0.6)
         let amount = max(morning, state.season == .rainy ? 0.35 : 0)

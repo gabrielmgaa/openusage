@@ -70,8 +70,6 @@ struct PopoverFooter: View {
         } label: {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 HStack(spacing: 5) {
-                    // The refresh mark makes the line read as the button it is; the spinner takes its place
-                    // while a refresh runs, so the line never shifts.
                     if isUpdating {
                         MotionAwareProgressView(controlSize: .mini)
                     } else {
@@ -115,8 +113,6 @@ struct PopoverFooter: View {
     }
 }
 
-/// The footer's refresh line answers the press at once, scaling down slightly while held, so a click
-/// feels heard before the refresh comes back.
 private struct RefreshButtonStyle: ButtonStyle {
     @Environment(\.reduceAnimations) private var reduceAnimations
 

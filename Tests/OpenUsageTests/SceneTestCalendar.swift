@@ -1,6 +1,5 @@
 import Foundation
 
-/// A Gregorian calendar in a fixed time zone and the dates the scene tests read with it.
 struct SceneTestCalendar {
     let calendar: Calendar
 

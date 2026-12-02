@@ -1,8 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// What the scene hands to Core Animation each frame: the premultiplied bytes, the sky clip and the reused buffers
-/// must give exactly the pixels the plain way of doing each would.
 @MainActor
 final class PixelCanvasConversionTests: XCTestCase {
     private let fortaleza = SceneTestCalendar()

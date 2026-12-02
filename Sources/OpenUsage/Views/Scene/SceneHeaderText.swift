@@ -1,7 +1,5 @@
 import Foundation
 
-/// The header's caption under the clock: the part of the day, the town's date when there is one, and the town.
-/// The scene is local, so it reads in Portuguese.
 struct SceneHeaderText: Equatable, Sendable {
     let caption: String
 

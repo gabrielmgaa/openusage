@@ -1,6 +1,5 @@
 import Foundation
 
-/// A color of the Baturité scene, each channel from 0 to 1.
 struct SceneRGB: Hashable, Sendable {
     var red: Double
     var green: Double
@@ -12,7 +11,6 @@ struct SceneRGB: Hashable, Sendable {
         self.blue = blue
     }
 
-    /// A color written as `0xRRGGBB`, the way the prototype's palette is written.
     init(hex: UInt32) {
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,
@@ -31,14 +29,12 @@ struct SceneRGB: Hashable, Sendable {
 }
 
 enum SceneTime {
-    /// The local hour of `date` with its minutes and seconds as a fraction: 17:45 is 17.75.
     static func hour(of date: Date, calendar: Calendar) -> Double {
         let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
         return Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60 + Double(parts.second ?? 0) / 3600
     }
 }
 
-/// The part of the day the scene shows, named the way the header reads it.
 enum ScenePhase: String, CaseIterable, Sendable {
     case madrugada
     case amanhecer
@@ -60,7 +56,6 @@ enum ScenePhase: String, CaseIterable, Sendable {
         self.init(hour: SceneTime.hour(of: date, calendar: calendar))
     }
 
-    /// The header's words for the phase. The scene is local, so they stay in Portuguese.
     var label: String {
         switch self {
         case .madrugada: "Madrugada"
@@ -72,14 +67,11 @@ enum ScenePhase: String, CaseIterable, Sendable {
     }
 }
 
-/// The light over the scene at an hour: what every surface color is multiplied by, and the sky's two ends.
 struct SceneLight: Hashable, Sendable {
-    /// Multiplies each channel of a surface lit at noon. Above 1 warms it, as the late-afternoon sun does.
     let tint: SceneRGB
     let skyTop: SceneRGB
     let skyHorizon: SceneRGB
 
-    /// The prototype's light keys. The last key repeats the first so the light wraps at midnight.
     static let keys: [(hour: Double, light: SceneLight)] = [
         (0, SceneLight(tint: SceneRGB(red: 0.3, green: 0.35, blue: 0.58), skyTop: SceneRGB(hex: 0x0B1330), skyHorizon: SceneRGB(hex: 0x22305A))),
         (5, SceneLight(tint: SceneRGB(red: 0.34, green: 0.37, blue: 0.6), skyTop: SceneRGB(hex: 0x111A3C), skyHorizon: SceneRGB(hex: 0x3A3A68))),
@@ -92,7 +84,6 @@ struct SceneLight: Hashable, Sendable {
         (24, SceneLight(tint: SceneRGB(red: 0.3, green: 0.35, blue: 0.58), skyTop: SceneRGB(hex: 0x0B1330), skyHorizon: SceneRGB(hex: 0x22305A))),
     ]
 
-    /// The light at a fractional hour, eased between the two keys around it.
     static func at(hour: Double) -> SceneLight {
         let hour = min(max(hour, 0), 24)
         guard let upper = keys.firstIndex(where: { $0.hour >= hour }), upper > 0 else { return keys[0].light }
@@ -108,7 +99,6 @@ struct SceneLight: Hashable, Sendable {
     }
 }
 
-/// What crosses the sky: the sun by day, the moon by night, each at its place along its arc (0 rising, 1 setting).
 enum SceneSkyBody: Hashable, Sendable {
     case sun(arc: Double)
     case moon(arc: Double)

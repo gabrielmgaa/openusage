@@ -418,8 +418,6 @@ struct DashboardView: View {
     @ViewBuilder
     private func screenView(_ screen: PopoverScreen, includeChrome: Bool = true) -> some View {
         if screen == .dashboard && sceneEnabled {
-            // The scene is the dashboard page's own background, so it slides with the page; the page is
-            // dark over it and its cards dark glass. The fire follows the limits pinned to the menu bar.
             chromedScreen(screen, includeChrome: includeChrome)
                 .environment(\.popoverSurfaceTreatment, .scene)
                 .environment(\.colorScheme, .dark)

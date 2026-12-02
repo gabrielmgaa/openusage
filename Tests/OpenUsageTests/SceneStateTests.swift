@@ -1,8 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// One moment of the scene reads the calendar it is given, never the process's time zone, so the header's clock
-/// always matches the menu bar's.
 final class SceneStateTests: XCTestCase {
     func testTheSceneReadsTheInjectedCalendar() {
         let fortaleza = SceneTestCalendar()

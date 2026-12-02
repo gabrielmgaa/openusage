@@ -1,10 +1,6 @@
 import AppKit
 import QuartzCore
 
-/// The scene as four stacked layers, back to front: the sky and serra, the moving parts behind the town, the town,
-/// the moving parts in front. The two still layers get a new image only when the renderer redraws them; a frame
-/// replaces just the two moving ones, so the app no longer paints all four into one image twelve times a second and
-/// the compositor stacks them instead.
 @MainActor
 final class BaturiteSceneLayers {
     private let renderer = BaturiteSceneRenderer()

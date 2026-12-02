@@ -1,7 +1,5 @@
 import Foundation
 
-/// Which pixels lie above the serra's ridge, for the shapes of the sky that must not cross it. The ridge is
-/// worked out once per pixel column, because it costs far more than a lookup and every clipped pixel asks.
 struct BaturiteSkyClip: Sendable {
     private let ridgeHeightAtColumn: [Double]
     private let scale: Double

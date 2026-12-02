@@ -68,30 +68,6 @@ account reconciliation stays on the main actor. Adapted from Runway (mstallone/r
   snapshot exists yet` — a first launch raced a slow login shell, so the named families were left
   unread this launch; every later launch has a persisted snapshot to fall back on.
 
-## Measuring energy
-
-`script/measure_energy.sh` samples the CPU of OpenUsage and of WindowServer (which draws the glass over the
-Baturité scene) once a second with `top`, and prints a table to paste into the plan. Quit any other OpenUsage
-first.
-
-- **Guided.** Run it with the app running and follow the prompts: panel closed, open with the scene off, open
-  with the scene on.
-- **Unattended.** `ENERGY_PROBE=1 script/build_and_run.sh run` builds the dev app with a few measuring hooks,
-  then `script/measure_energy.sh --auto` runs panel open with the scene off, still and moving, and
-  `--closed` runs panel closed with the scene off and on. Each phase also prints a line starting with
-  `ENERGY_PHASE`, for scripts to read. The hooks are compiled in only by `ENERGY_PROBE=1` (never in the
-  shipped app). They pin the scene to a heavy frame (a rainy-season night with the fire at full blaze) so runs
-  can be compared (`SCENARIO=calm-day` picks an afternoon with no fire instead), open and close the panel on
-  request, and hold Keychain popups, because an ad-hoc dev build would otherwise ask for the login password
-  after every rebuild.
-- **While it runs.** The script flips the scene's two settings in the dev app and puts them back when it ends.
-  Leave the Mac alone: a click outside the panel closes it, and a sleeping display ruins the numbers. Set
-  `SHOTS_DIR` to save a screenshot of the panel per phase, to check each phase took effect.
-- **Noise.** CPU % is time on a core, so it triples depending on the core and clock the system picks (the same
-  scene read 2% to 7%); the script also prints cycles, instructions and POWER, and uses the median second to
-  ignore refresh bursts. Run it several times: a change only counts when it beats the spread of
-  repeated runs of the same build.
-
 ## Tips
 
 - **A provider shows an error.** Reproduce with `logs` running, then check that provider's page in

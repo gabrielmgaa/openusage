@@ -1,18 +1,12 @@
 import Foundation
 
-/// A small RGBA bitmap the scene is drawn into. Rectangles snap to whole pixels, which keeps windows and roofs
-/// crisp; round and slanted shapes blend their edge pixels by how much of each they cover, as the approved
-/// prototype's canvas did, so the serra and the domes don't step. Shapes are given in the scene's logical
-/// points (372 wide): `scale` maps them to pixels and `lift` pushes the whole scene down, leaving sky above it.
 struct PixelCanvas: Equatable, Sendable {
     let width: Int
     let height: Int
     let scale: Double
     let lift: Double
-    /// Straight (not premultiplied) RGBA, row by row from the top.
     private(set) var pixels: [UInt8]
 
-    /// Edge pixels are sampled on a grid this many samples across.
     private static let samples = 4
 
     init(width: Int, height: Int, scale: Double, lift: Double = 0) {
@@ -23,16 +17,12 @@ struct PixelCanvas: Equatable, Sendable {
         pixels = Array(repeating: 0, count: width * height * 4)
     }
 
-    /// The scene's logical height below its top, for this canvas.
     var logicalHeight: Double { Double(height) / scale - lift }
 
-    /// The scene point at a pixel's center.
     func point(px: Int, py: Int) -> (x: Double, y: Double) {
         ((Double(px) + 0.5) / scale, (Double(py) + 0.5) / scale - lift)
     }
 
-    /// A moving shape's position rounded to whole pixels, so it steps one pixel at a time instead of its edge
-    /// shimmering through partial coverage every frame.
     func snapped(x: Double, y: Double) -> (x: Double, y: Double) {
         ((x * scale).rounded() / scale, ((y + lift) * scale).rounded() / scale - lift)
     }
@@ -40,13 +30,11 @@ struct PixelCanvas: Equatable, Sendable {
     private func pixelX(_ x: Double) -> Double { x * scale }
     private func pixelY(_ y: Double) -> Double { (y + lift) * scale }
 
-    /// A pixel's color and alpha, each 0...255.
     func rgba(x: Int, y: Int) -> (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) {
         let i = (y * width + x) * 4
         return (pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3])
     }
 
-    /// A color with its channels clamped to 0...1 and scaled to 0...255, worked out once per shape, not per pixel.
     private struct PaintColor {
         let red: Double
         let green: Double
@@ -66,8 +54,6 @@ struct PixelCanvas: Equatable, Sendable {
         pixels.withUnsafeMutableBufferPointer { Self.blend(into: $0, at: i, paint, alpha: alpha) }
     }
 
-    /// Lays `paint` over the pixel at byte offset `i`. Shapes call this for every pixel they cover, from inside one
-    /// pass over the buffer: reaching the array afresh for each pixel was a third of a frame's cost.
     private static func blend(into pixels: UnsafeMutableBufferPointer<UInt8>, at i: Int, _ paint: PaintColor, alpha: Double) {
         let a = min(alpha, 1)
         let below = Double(pixels[i + 3]) / 255
@@ -82,12 +68,10 @@ struct PixelCanvas: Equatable, Sendable {
         pixels[i + 3] = UInt8((out * 255).rounded())
     }
 
-    /// Fills the whole canvas, the lifted sky included.
     mutating func fill(_ color: SceneRGB) {
         rect(x: 0, y: -lift, width: Double(width) / scale, height: Double(height) / scale, color)
     }
 
-    /// A rectangle in logical points. A sliver thinner than a pixel still draws one pixel.
     mutating func rect(x: Double, y: Double, width w: Double, height h: Double, _ color: SceneRGB, alpha: Double = 1,
                        clip: ((Int, Int) -> Bool)? = nil) {
         guard alpha > 0 else { return }
@@ -131,16 +115,12 @@ struct PixelCanvas: Equatable, Sendable {
                 }
             }
         }
-        // A shape smaller than a pixel still marks its pixel, so far stars and windows never vanish.
         if !drew {
             let (px, py) = (Int(pcx.rounded(.down)), Int(pcy.rounded(.down)))
             if clip?(px, py) ?? true { blend(x: px, y: py, color, alpha: alpha) }
         }
     }
 
-    /// How many of the pixel's samples fall inside the ellipse. A pixel wholly inside or wholly outside is settled from
-    /// its corners (the ellipse is convex, and every sample lies within the pixel), with a margin far wider than
-    /// floating-point rounding; only the pixels the edge crosses are sampled one by one.
     private static func samplesInside(px: Int, py: Int, center: (x: Double, y: Double), radius: (x: Double, y: Double)) -> Int {
         let n = samples
         let edges = (left: (Double(px) - center.x) / radius.x, right: (Double(px + 1) - center.x) / radius.x,
@@ -163,9 +143,6 @@ struct PixelCanvas: Equatable, Sendable {
         return inside
     }
 
-    /// A closed polygon in logical points, filled even-odd, its edge pixels blended by coverage. A `hard` polygon
-    /// takes each pixel at least half covered and drops the rest, for small sprites such as flames that would
-    /// otherwise be all soft edge.
     mutating func polygon(_ points: [(x: Double, y: Double)], _ color: SceneRGB, alpha: Double = 1, hard: Bool = false,
                           clip: ((Int, Int) -> Bool)? = nil) {
         guard points.count > 2, alpha > 0 else { return }
@@ -213,15 +190,11 @@ struct PixelCanvas: Equatable, Sendable {
         }
     }
 
-    /// Wipes the canvas to transparent, so a frame's buffer can be drawn into again.
     mutating func clear() {
         pixels.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
     }
 
-    /// Premultiplied RGBA, the layout `CGImage` wants, made in one pass over the pixels.
     func premultipliedData() -> Data {
-        // Integer math, and transparent pixels are left as the zeros the data starts with: the moving layers are mostly
-        // empty, and this runs for them every frame.
         var data = Data(count: pixels.count)
         data.withUnsafeMutableBytes { rawOutput in
             let output = rawOutput.bindMemory(to: UInt8.self)

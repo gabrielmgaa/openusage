@@ -1,8 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The scene's phase, light and sky follow the Mac's clock: five phases with fixed boundaries, light eased
-/// between the prototype's keys, the sun by day and the moon by night.
 final class SceneClockTests: XCTestCase {
     private let fortaleza = SceneTestCalendar()
 

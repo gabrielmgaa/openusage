@@ -55,7 +55,6 @@ enum MenuBarStripRenderer {
         return image
     }
 
-    /// The strip with the Baturité scene's pixel flame after it, still a template so the menu bar tints both.
     static func withFlame(_ strip: NSImage, accessibilityText: String) -> NSImage {
         let pixel = PixelFlame.pixel, rows = PixelFlame.rows
         let flame = CGSize(width: CGFloat(rows[0].count) * pixel, height: CGFloat(rows.count) * pixel)
@@ -71,7 +70,6 @@ enum MenuBarStripRenderer {
             return strip
         }
         context.scaleBy(x: scale, y: scale)
-        // Core Graphics counts up from the bottom, so the flame's rows are laid from its base.
         context.draw(stripImage, in: CGRect(x: 0, y: (size.height - strip.size.height) / 2, width: strip.size.width, height: strip.size.height))
         context.setFillColor(CGColor(gray: 0, alpha: 1))
         let origin = CGPoint(x: strip.size.width + gap, y: (size.height - flame.height) / 2)
@@ -343,7 +341,6 @@ enum MenuBarBarGeometry {
     }
 }
 
-/// The Baturité scene's flame as a small pixel mark, drawn after the strip while the slope burns.
 enum PixelFlame {
     static let rows = [
         "...#...",

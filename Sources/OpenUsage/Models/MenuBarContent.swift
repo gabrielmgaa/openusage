@@ -29,7 +29,6 @@ struct MenuBarContent: Equatable {
     let groups: [Group]
     /// Bounded metrics (those with a fill) for the Bars style, flattened in order and capped to four.
     let bars: [Metric]
-    /// The Baturité scene's slope is burning: a small pixel flame follows the strip, after the numbers.
     var flame = false
 
     /// Nothing is pinned, every pinned provider is disabled, or no pinned metric has data yet — the

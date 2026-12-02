@@ -119,9 +119,6 @@ private struct CardSurfaceModifier: ViewModifier {
                     .fill(Theme.traySurface.opacity(0.55))
                     .overlay { Theme.cardShape.fill(Theme.cardFill) }
             case .scene:
-                // Dark glass over the Baturité scene: the blur keeps the pixel art from fighting the text,
-                // the dark wash holds contrast over a bright sky, and a faint light edge reads as the
-                // glass catching light rather than a drawn border.
                 Theme.cardShape
                     .fill(.ultraThinMaterial)
                     .overlay { Theme.cardShape.fill(Color.black.opacity(0.34)) }

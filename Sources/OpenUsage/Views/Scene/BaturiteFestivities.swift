@@ -1,20 +1,13 @@
 import Foundation
 
-/// The town's dates, drawn into the scene. In the sky behind the serra: fireworks at New Year. Over the town:
-/// bunting, a bonfire and paper lanterns for São João; lights on the Matriz, a tree in the plaza and a star on
-/// the serra at Christmas; confetti and streamers at Carnival; green and yellow bunting and the flag on
-/// 7 September; string lights over the plaza on Friday night. Small things change on a beat, as the rest of
-/// the scene does.
 enum BaturiteFestivities {
     typealias G = BaturiteGeometry
 
-    /// The parts that belong behind the serra and the town.
     static func drawInSky(on canvas: inout PixelCanvas, state: SceneState, time t: Double, night: Double,
                           clip: @escaping (Int, Int) -> Bool) {
         if state.festivity == .newYear { fireworks(&canvas, time: t, night: night, clip: clip) }
     }
 
-    /// The parts over the town.
     static func draw(on canvas: inout PixelCanvas, state: SceneState, time t: Double, night: Double) {
         switch state.festivity {
         case .none, .newYear: return
@@ -26,9 +19,6 @@ enum BaturiteFestivities {
         }
     }
 
-    // MARK: - New Year
-
-    /// Four shells taking turns: a trail climbs, bursts into a ring of sparks that spreads, falls and fades.
     private static func fireworks(_ canvas: inout PixelCanvas, time t: Double, night: Double, clip: @escaping (Int, Int) -> Bool) {
         let colors = [SceneRGB(hex: 0xFFD23C), SceneRGB(hex: 0xFF5A6E), SceneRGB(hex: 0x7CE0FF), SceneRGB(hex: 0xB4FF8C), SceneRGB(hex: 0xFFFFFF)]
         let beat = BaturiteAmbient.step(t, fps: 12)
@@ -59,12 +49,9 @@ enum BaturiteFestivities {
                     canvas.rect(x: tail.x, y: tail.y, width: 1.4, height: 1.4, color, alpha: fade * 0.45, clip: clip)
                 }
             }
-            // A burst lights the sky around it for a moment.
             if burst < 0.2 { canvas.circle(x: x, y: top, radius: 30, color, alpha: (0.2 - burst) * 0.4 * night, clip: clip) }
         }
     }
-
-    // MARK: - São João
 
     private static func saoJoao(_ canvas: inout PixelCanvas, time t: Double) {
         let colors = [SceneRGB(hex: 0xE63946), SceneRGB(hex: 0xFFC828), SceneRGB(hex: 0x28A0DC), SceneRGB(hex: 0x3CB45A), SceneRGB(hex: 0xF07828)]
@@ -87,13 +74,10 @@ enum BaturiteFestivities {
         }
     }
 
-    // MARK: - Christmas
-
     private static func christmas(_ canvas: inout PixelCanvas, time t: Double, night: Double) {
         let m = G.Matriz.self
         let beat = Int(BaturiteAmbient.step(t, fps: 2) * 2)
         let colors = [SceneRGB(hex: 0xFF4646), SceneRGB(hex: 0x50DC78), SceneRGB(hex: 0xFFDC5A), SceneRGB(hex: 0x5AA0FF)]
-        // Lights along both towers' outer edges, up the pediment and around each dome.
         var points: [(Double, Double)] = []
         for y in stride(from: m.towerTop, to: m.base, by: 6) { points += [(m.left - 1, y), (m.right, y)] }
         for i in 0...10 {
@@ -105,7 +89,6 @@ enum BaturiteFestivities {
         for (i, point) in points.enumerated() where (i + beat) % 3 != 0 {
             canvas.rect(x: point.0, y: point.1, width: 1.8, height: 1.8, colors[i % 4])
         }
-        // A tree in the plaza with blinking lights and a star.
         let (tx, base) = (G.Plaza.left + 178, 284.0)
         canvas.polygon([(tx - 13, base), (tx, base - 30), (tx + 13, base)], SceneRGB(hex: 0x1F6B3A), hard: true)
         canvas.polygon([(tx - 9, base - 12), (tx, base - 30), (tx + 9, base - 12)], SceneRGB(hex: 0x2F8A4A), hard: true)
@@ -129,9 +112,6 @@ enum BaturiteFestivities {
         canvas.polygon(points, SceneRGB(hex: 0xFFE26E), hard: true)
     }
 
-    // MARK: - Carnival
-
-    /// Confetti drifting down over the plaza and streamers strung between the lamps.
     private static func carnival(_ canvas: inout PixelCanvas, time t: Double) {
         let colors = [SceneRGB(hex: 0xFF3C8C), SceneRGB(hex: 0xFFD23C), SceneRGB(hex: 0x3CC8FF), SceneRGB(hex: 0x8CE650), SceneRGB(hex: 0xB45AFF)]
         let beat = BaturiteAmbient.step(t, fps: 8)
@@ -147,18 +127,14 @@ enum BaturiteFestivities {
             let (x0, speed, offset) = (G.Plaza.left - 10 + random.next() * 232, 8 + random.next() * 8, random.next() * 120)
             let fall = (beat * speed + offset).truncatingRemainder(dividingBy: 120)
             let p = canvas.snapped(x: x0 + sin(beat * 1.5 + Double(i)) * 4, y: 200 + fall)
-            // Pieces turn as they fall: wide, then on edge.
             let flat = Int(beat * 4 + Double(i)) % 2 == 0
             canvas.rect(x: p.x, y: p.y, width: flat ? 2.2 : 1.2, height: flat ? 1.2 : 2.2, colors[i % colors.count])
         }
     }
 
-    // MARK: - 7 September
-
     private static func independence(_ canvas: inout PixelCanvas, time t: Double) {
         let green = SceneRGB(hex: 0x009C3B), yellow = SceneRGB(hex: 0xFFDF00), blue = SceneRGB(hex: 0x002776)
         bunting(&canvas, colors: [green, yellow, green, yellow, blue], time: t, lines: 2)
-        // The flag on a pole in the plaza, its cloth waving a pixel at a time.
         let (poleX, poleTop) = (G.Plaza.left + 156, 226.0)
         canvas.rect(x: poleX, y: poleTop, width: 1.4, height: 60, BaturitePalette.Base.churchWhite.color)
         let beat = BaturiteAmbient.step(t, fps: 6)
@@ -177,8 +153,6 @@ enum BaturiteFestivities {
         }
     }
 
-    // MARK: - Friday night and shared pieces
-
     private static func fridayLights(_ canvas: inout PixelCanvas, time t: Double) {
         let colors = [SceneRGB(hex: 0xFFD682), SceneRGB(hex: 0xFFB45A)]
         let beat = Int(BaturiteAmbient.step(t, fps: 3) * 3)
@@ -190,7 +164,6 @@ enum BaturiteFestivities {
         }
     }
 
-    /// Strings of little triangular flags across the plaza, swaying on a slow beat.
     private static func bunting(_ canvas: inout PixelCanvas, colors: [SceneRGB], time t: Double, lines: Int) {
         let beat = BaturiteAmbient.step(t, fps: 4)
         for line in 0..<lines {

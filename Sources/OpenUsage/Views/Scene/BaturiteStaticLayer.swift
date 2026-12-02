@@ -1,8 +1,5 @@
 import Foundation
 
-/// The parts of the scene that only change with the light, the season and how much has burnt. Drawn once per
-/// change and reused every frame: the background (sky, sun or moon, serra, slope) goes under the moving parts,
-/// the foreground (town, Matriz, plaza, station) over them.
 enum BaturiteStaticLayer {
     typealias G = BaturiteGeometry
 
@@ -26,8 +23,6 @@ enum BaturiteStaticLayer {
         groundShade(state, &canvas)
     }
 
-    /// The sky's two ends after the weather: overcast in the rains, orange with smoke while the slope burns,
-    /// grey once the fire is out.
     static func skyColors(for state: SceneState) -> (top: SceneRGB, horizon: SceneRGB) {
         var (top, horizon) = (state.light.skyTop, state.light.skyHorizon)
         let night = BaturitePalette.nightness(hour: state.hour)
@@ -48,7 +43,6 @@ enum BaturiteStaticLayer {
     private static func sky(_ state: SceneState, _ canvas: inout PixelCanvas) {
         let (top, horizon) = skyColors(for: state)
         canvas.fill(horizon)
-        // Flat bands from the panel's top to the serra, as a poster's sky.
         let bands = 10, step = (96 + G.skyLift) / Double(bands)
         for band in 0..<bands {
             canvas.rect(x: 0, y: Double(band) * step - G.skyLift, width: G.width, height: step + 1,
@@ -63,7 +57,6 @@ enum BaturiteStaticLayer {
         case .moon(let arc): (arc, false)
         }
         guard (0...1).contains(arc) else { return }
-        // The sun and the moon cross the right half of the sky, clear of the clock on the left.
         let x = G.width * (0.46 + 0.46 * arc), y = 92 - sin(Double.pi * arc) * 66
         if isSun && state.season == .rainy {
             canvas.circle(x: x, y: y, radius: 14, horizon.mixed(with: SceneRGB(hex: 0xFFFAEB), by: 0.4))
@@ -76,9 +69,6 @@ enum BaturiteStaticLayer {
         if !isSun { canvas.circle(x: x + 5, y: y - 3, radius: 11, top) }
     }
 
-    /// The serra with form: a hazier range behind, gullies running down it in shadow, each crown shaded on the
-    /// side away from the sun and lit on the side toward it, granite showing through, and the rock face with the
-    /// waterfall.
     private static func serra(_ state: SceneState, _ canvas: inout PixelCanvas) {
         let horizon = skyColors(for: state).horizon
         let far = BaturitePalette.lit(.farRange, by: state.light, fire: state.fire)
@@ -95,7 +85,6 @@ enum BaturiteStaticLayer {
             let isBurnt = G.Burn.contains(x: crown.x, y: crown.y, radius: burnt)
             let gully = G.gullyDepth(x: crown.x, y: crown.y)
             let palette = state.season == .dry && lower ? dry : green
-            // Crowns in a gully sit lower in tone; the ones on a spur catch more light.
             let tone = max(0, min(0.999, crown.tone - gully * 0.55))
             let base: BaturitePalette.Base = if isBurnt {
                 crown.tone < 0.6 ? .charred : .burnt
@@ -137,8 +126,6 @@ enum BaturiteStaticLayer {
         }
     }
 
-    /// The town in rows: each house a pastel facade with a door and a window under its terracotta roof, the
-    /// roof lit along its ridge and shadowed at the eave. At night the windows light up.
     private static func town(_ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {
         canvas.rect(x: 0, y: G.townTop, width: G.width, height: canvas.logicalHeight - G.townTop, lit(.street, state))
         let tones: [BaturitePalette.Base] = [.roofDeep, .roof, .roofLight]
@@ -166,7 +153,6 @@ enum BaturiteStaticLayer {
         }
     }
 
-    /// The plaza before the Matriz: paving, garden beds, shade trees and lamp posts lit at night.
     private static func plaza(_ state: SceneState, night: Bool, _ canvas: inout PixelCanvas) {
         let plazaLeft = G.Plaza.left
         canvas.rect(x: plazaLeft, y: G.Plaza.top, width: G.Plaza.right - plazaLeft, height: G.Plaza.bottom - G.Plaza.top, lit(.plaza, state))
@@ -257,8 +243,6 @@ enum BaturiteStaticLayer {
         if night { canvas.circle(x: x, y: baseY - 18 * size, radius: 8 * size, BaturitePalette.lamp, alpha: 0.16) }
     }
 
-    /// The near town fades into shadow toward the panel's bottom, where the cards sit, so no bright empty ground
-    /// shows under them and the glass stays dark.
     private static func groundShade(_ state: SceneState, _ canvas: inout PixelCanvas) {
         let (start, end) = (330.0, max(canvas.logicalHeight, 331))
         let dusk = SceneRGB(hex: 0x1C1410)

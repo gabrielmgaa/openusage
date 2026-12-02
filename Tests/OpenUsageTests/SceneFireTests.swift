@@ -1,8 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The wildfire's bands from the top limit's share used: calm below 80%, a flame up to 94%, a blaze from 95%,
-/// and out once the limit is used up. The intensity climbs inside each band.
 final class SceneFireTests: XCTestCase {
     func testTheFireBandsFollowTheUsedPercent() {
         let cases: [(used: Int, fire: SceneFire)] = [

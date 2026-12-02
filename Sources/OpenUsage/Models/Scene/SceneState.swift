@@ -1,7 +1,5 @@
 import Foundation
 
-/// Everything the Baturité scene shows at one moment. Built from the Mac's own clock and calendar, so the
-/// header's time matches the menu bar's.
 struct SceneState: Hashable, Sendable {
     let hour: Double
     let phase: ScenePhase

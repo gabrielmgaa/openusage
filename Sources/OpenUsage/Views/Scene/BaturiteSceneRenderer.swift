@@ -1,9 +1,5 @@
 import Foundation
 
-/// Draws Baturité on a pixel grid half the panel's points: 170 pixels across the 340 pt panel, each pixel four
-/// screen pixels on a Retina display. The static
-/// layers are drawn once per change of light (five-minute steps), season, date or burnt area and reused; only
-/// the moving layers are drawn each frame.
 @MainActor
 final class BaturiteSceneRenderer {
     nonisolated static let pixelsPerPoint: Double = 0.5
@@ -28,11 +24,9 @@ final class BaturiteSceneRenderer {
     private(set) var staticRenderCount = 0
     private var cachedKey: StaticKey?
     private var cached: (background: PixelCanvas, foreground: PixelCanvas)?
-    /// The two moving layers' buffers, wiped and drawn into again each frame instead of allocated anew.
     private var reusableBehind: PixelCanvas?
     private var reusableFront: PixelCanvas?
 
-    /// The pixel grid for a panel of `width` × `height` points.
     nonisolated static func gridSize(width: Double, height: Double) -> (width: Int, height: Int) {
         (max(1, Int((width * pixelsPerPoint).rounded())), max(1, Int((height * pixelsPerPoint).rounded())))
     }
@@ -49,8 +43,6 @@ final class BaturiteSceneRenderer {
         return Frame(background: layers.background, behind: behind, foreground: layers.foreground, front: front)
     }
 
-    /// The stored canvas wiped clean, or a new one when the grid changed. Taking it out of its slot first leaves the
-    /// buffer with one owner, so wiping it copies nothing.
     private func clearedCanvas(reusing slot: inout PixelCanvas?, width: Int, height: Int, scale: Double) -> PixelCanvas {
         guard var canvas = slot, canvas.width == width, canvas.height == height, canvas.scale == scale else {
             slot = nil
@@ -77,7 +69,6 @@ final class BaturiteSceneRenderer {
         return (background, foreground)
     }
 
-    /// The light moves in five-minute steps, so the static layers are redrawn at most twelve times an hour.
     nonisolated static func lightStep(_ hour: Double) -> Int { Int((hour * 12).rounded(.down)) }
 
     private func steppedState(_ state: SceneState) -> SceneState {
@@ -87,8 +78,6 @@ final class BaturiteSceneRenderer {
     }
 }
 
-/// Whether the scene moves. It never moves with the popover closed, the scene off, Reduce Motion on or the Mac in
-/// Low Power Mode; it is still drawn, just held still.
 enum SceneAnimationPolicy {
     static let frameInterval: TimeInterval = 1.0 / 12
 

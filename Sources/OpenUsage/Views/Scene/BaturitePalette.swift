@@ -1,7 +1,5 @@
 import Foundation
 
-/// The scene's colors as they look at noon, taken from the photos the owner shared, and the same colors under
-/// the light of any other hour.
 enum BaturitePalette {
     enum Base: CaseIterable {
         case farRange, forestDeep, forest, forestLight, forestSun
@@ -55,11 +53,9 @@ enum BaturitePalette {
         }
     }
 
-    /// Lamps and windows at night keep their own warm color whatever the hour.
     static let lamp = SceneRGB(hex: 0xFFD27A)
     static let flameColors = [SceneRGB(hex: 0x961E18), SceneRGB(hex: 0xE2521E), SceneRGB(hex: 0xFFAA32), SceneRGB(hex: 0xFFECA0)]
 
-    /// A surface lit by the hour: the noon color times the light's tint, greyed once a limit is used up.
     static func lit(_ base: Base, by light: SceneLight, fire: SceneFire, boost: Double = 1) -> SceneRGB {
         var color = SceneRGB(
             red: min(base.color.red * light.tint.red * boost, 1),
@@ -70,13 +66,11 @@ enum BaturitePalette {
         return color
     }
 
-    /// The ash grade of a burnt-out scene: most of the color drained, a cold cast left.
     static func ashen(_ color: SceneRGB) -> SceneRGB {
         let luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
         return color.mixed(with: SceneRGB(red: luminance * 0.92, green: luminance * 0.92, blue: luminance * 0.96), by: 0.6)
     }
 
-    /// How dark the hour is, 0 by day to 1 at night, the way the sky dims around sunset.
     static func nightness(hour: Double) -> Double {
         min(max((0.08 - sin(Double.pi * (hour - 6) / 12)) / 0.3, 0), 1)
     }

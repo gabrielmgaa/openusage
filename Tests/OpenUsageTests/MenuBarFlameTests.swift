@@ -2,8 +2,6 @@ import AppKit
 import XCTest
 @testable import OpenUsage
 
-/// While the Baturité scene's slope burns, a small pixel flame follows the pinned numbers in the menu bar: the
-/// numbers keep their place, the flame adds a mark after them, and the strip stays a template image.
 @MainActor
 final class MenuBarFlameTests: XCTestCase {
     private func content(flame: Bool) -> MenuBarContent {

@@ -1,8 +1,6 @@
 import XCTest
 @testable import OpenUsage
 
-/// The scene moves only while someone can see it and nothing asks for stillness: the popover shown, the scene
-/// on, Reduce Motion off and the Mac out of Low Power Mode.
 final class SceneAnimationPolicyTests: XCTestCase {
     func testTheSceneMovesOnlyWhileShownAndNothingAsksForStillness() {
         for shown in [true, false] {

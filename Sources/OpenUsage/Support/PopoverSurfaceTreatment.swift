@@ -15,9 +15,6 @@ enum PopoverSurfaceTreatment: Equatable, Sendable {
     /// so text stays legible over it — the HIG-correct "translucent but legible" content material, not a
     /// bare fill. Shared by Increase Transparency, party, and drunk.
     case translucent
-    /// The dashboard over the Baturité scene: the page clears to the scene and cards turn to dark glass
-    /// (a thin material with a dark wash), so white text stays legible over a bright noon sky or the town.
-    /// Set on the dashboard page only; Customize and Settings keep the panel's own treatment.
     case scene
 }
 

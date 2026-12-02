@@ -1,6 +1,5 @@
 import Foundation
 
-/// How Settings picks the season: by the month, or fixed.
 enum SceneSeasonSetting: String, CaseIterable, Sendable {
     case automatic
     case rainy
@@ -15,8 +14,6 @@ enum SceneSeasonSetting: String, CaseIterable, Sendable {
     }
 }
 
-/// Ceará's two seasons. The rains run from January to June; the rest of the year the lower slope of the serra
-/// dries to brown while the Atlantic forest on top stays green.
 enum SceneSeason: Hashable, Sendable {
     case rainy
     case dry
@@ -30,23 +27,15 @@ enum SceneSeason: Hashable, Sendable {
     }
 }
 
-/// A date the town celebrates, shown inside the scene.
 enum SceneFestivity: Hashable, Sendable {
     case none
-    /// From Friday 18:00 to Saturday 02:00.
     case fridayNight
-    /// Carnival Saturday to Shrove Tuesday, which move with Easter.
     case carnival
-    /// 20 to 30 June.
     case saoJoao
-    /// 7 September.
     case independence
-    /// 20 December to 6 January.
     case christmas
-    /// New Year's Eve from 18:00 to 04:00 on 1 January.
     case newYear
 
-    /// When two overlap, New Year's Eve wins, then Christmas, the other dates, and Friday night last.
     static func at(_ date: Date, calendar: Calendar) -> SceneFestivity {
         let parts = calendar.dateComponents([.year, .month, .day, .weekday, .hour], from: date)
         let (month, day, hour) = (parts.month ?? 0, parts.day ?? 0, parts.hour ?? 0)
@@ -62,7 +51,6 @@ enum SceneFestivity: Hashable, Sendable {
         }
     }
 
-    /// Carnival runs from the Saturday 50 days before Easter to the Tuesday 47 days before it.
     private static func isCarnival(month: Int, day: Int, year: Int, calendar: Calendar) -> Bool {
         guard month == 2 || month == 3 else { return false }
         let easter = easterSunday(year: year)
@@ -74,7 +62,6 @@ enum SceneFestivity: Hashable, Sendable {
         return (47...50).contains(daysBefore)
     }
 
-    /// Easter Sunday in the Gregorian calendar (the anonymous Gregorian algorithm).
     static func easterSunday(year: Int) -> (month: Int, day: Int) {
         let a = year % 19, b = year / 100, c = year % 100, d = b / 4, e = b % 4
         let f = (b + 8) / 25, g = (b - f + 1) / 3, h = (19 * a + b - d - g + 15) % 30

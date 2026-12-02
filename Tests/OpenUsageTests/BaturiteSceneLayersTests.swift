@@ -2,8 +2,6 @@ import QuartzCore
 import XCTest
 @testable import OpenUsage
 
-/// The scene is four stacked layers: the two still ones change image only when the renderer redraws them, the two
-/// moving ones every frame.
 @MainActor
 final class BaturiteSceneLayersTests: XCTestCase {
     private let fortaleza = SceneTestCalendar()

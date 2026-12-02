@@ -1,7 +1,5 @@
 import Foundation
 
-/// A seeded random sequence (mulberry32), so the scene's trees, houses and roofs land in the same place on
-/// every launch.
 struct SceneRandom {
     private var state: UInt32
 
@@ -9,7 +7,6 @@ struct SceneRandom {
         state = seed
     }
 
-    /// The next number in 0..<1.
     mutating func next() -> Double {
         state &+= 0x6D2B_79F5
         var value = state
@@ -20,8 +17,6 @@ struct SceneRandom {
 }
 
 enum SceneNoise {
-    /// Smooth value noise in 0..<1: the same `x, y` always gives the same value, and nearby points give
-    /// nearby values. Ridges, the burnt area's edge and the flames' flicker are shaped by it.
     static func value(_ x: Double, _ y: Double = 0) -> Double {
         let (xi, yi) = (Int32(truncatingIfNeeded: Int(x.rounded(.down))), Int32(truncatingIfNeeded: Int(y.rounded(.down))))
         let (xf, yf) = (x - x.rounded(.down), y - y.rounded(.down))

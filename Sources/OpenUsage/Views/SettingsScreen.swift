@@ -185,7 +185,6 @@ struct SettingsScreen: View {
         }
     }
 
-    /// The Baturité scene behind the dashboard: on by default; the season follows the month unless fixed.
     private var sceneSection: some View {
         section("Scene") {
             row("Baturité Scene") {

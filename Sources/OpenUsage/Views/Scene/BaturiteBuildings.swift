@@ -1,7 +1,5 @@
 import Foundation
 
-/// The landmarks from the photos: the chapel on the ridge, the stone Mosteiro with its blue windows and
-/// imperial palms, the yellow Matriz with its two pointed domes, and the coral station with the black locomotive.
 enum BaturiteBuildings {
     typealias G = BaturiteGeometry
 
@@ -14,9 +12,6 @@ enum BaturiteBuildings {
         if night { canvas.rect(x: x - 1, y: y - 5, width: 2, height: 3, BaturitePalette.lamp) }
     }
 
-    /// The Jesuit Mosteiro on the slope, drawn on the pixel grid: a long three-storey block of ochre stone under a
-    /// red tile roof, rows of blue-shuttered windows between white cornices, a white central pavilion with a
-    /// pediment and an arched door, the yellow chapel front at its west end, and imperial palms before it.
     static func mosteiro(on canvas: inout PixelCanvas, state: SceneState, night: Bool) {
         let m = G.Mosteiro.self
         let px = 1 / canvas.scale
@@ -29,17 +24,13 @@ enum BaturiteBuildings {
         let white = lit(.churchWhite, state), frame = lit(.windowBlue, state)
         let glass = night ? BaturitePalette.lamp : lit(.glass, state)
         let width = Double(columns)
-        // Ground shadow, then walls with the east end in shade.
         cell(-1, Double(rows), width + 2, 1, lit(.forestDeep, state, boost: 0.8))
         cell(0, 3, width, Double(rows - 3), stone)
         cell(width - 4, 3, 4, Double(rows - 3), stoneShade)
-        // Roof: lit ridge, tiles, dark eave.
         cell(-1, 0, width + 2, 1, lit(.roofLight, state, boost: 0.92))
         cell(-1, 1, width + 2, 1, lit(.monasteryRoof, state))
         cell(-1, 2, width + 2, 1, lit(.roofDeep, state, boost: 0.7))
-        // Cornices between the storeys.
         for r in [3.0, 6.0, 9.0] { cell(0, r, width, 1, white.mixed(with: stone, by: 0.25)) }
-        // Windows: a dark pane in a blue frame on each storey, every third pixel.
         let center = (width / 2).rounded(.down)
         var c = 2.0
         while c < width - 2 {
@@ -53,7 +44,6 @@ enum BaturiteBuildings {
             }
             c += 3
         }
-        // The central pavilion: white, a step taller, a pediment with a round window, and the arched door.
         cell(center - 3, 1, 7, Double(rows - 1), white)
         cell(center + 2, 1, 1, Double(rows - 1), white.mixed(with: stoneShade, by: 0.4))
         for k in 0..<3 { cell(center - 2 + Double(k), -1 - Double(k), 5 - 2 * Double(k), 1, white) }
@@ -62,7 +52,6 @@ enum BaturiteBuildings {
         cell(center - 1, 7, 1, 2, frame); cell(center + 1, 7, 1, 2, frame)
         cell(center - 1, 9, 3, 3, lit(.churchYellow, state))
         cell(center, 10, 1, 2, glass)
-        // The chapel front at the west end: yellow, a stepped gable, a bell opening and a cross.
         let chapel = lit(.churchYellow, state, boost: 0.95)
         cell(-5, 2, 5, Double(rows - 2), chapel)
         cell(-1, 2, 1, Double(rows - 2), lit(.churchYellowShade, state))
@@ -74,11 +63,8 @@ enum BaturiteBuildings {
         palms(on: &canvas, state: state)
     }
 
-    /// The imperial palms before the Mosteiro: a tall pale trunk with a green crownshaft and drooping fronds.
     private static func palms(on canvas: inout PixelCanvas, state: SceneState) {
         let px = 1 / canvas.scale
-        // Fronds a touch yellower than the forest behind, with a dark line under each, so the crowns read
-        // against the trees instead of melting into them.
         let frond = lit(.palm, state).mixed(with: SceneRGB(hex: 0xC8C860), by: 0.25)
         let frondLight = lit(.palm, state, boost: 1.35).mixed(with: SceneRGB(hex: 0xE8E080), by: 0.3)
         let under = lit(.palm, state, boost: 0.45), shaft = lit(.forestLight, state)
@@ -86,7 +72,6 @@ enum BaturiteBuildings {
             let top = canvas.snapped(x: palm.x, y: palm.crown)
             canvas.rect(x: top.x, y: top.y + 2 * px, width: px, height: palm.height + 18, lit(.trunk, state, boost: 1.1))
             canvas.rect(x: top.x, y: top.y, width: px, height: 3 * px, shaft)
-            // Six fronds arching out and down from the crown, the upper ones lit.
             for (index, angle) in [-2.6, -2.15, -1.75, -1.4, -1.0, -0.55].enumerated() {
                 let length = 9.0
                 for step in 1...5 {
@@ -96,16 +81,12 @@ enum BaturiteBuildings {
                     let color = index == 2 || index == 3 ? frondLight : frond
                     canvas.rect(x: x, y: y + px, width: px, height: px, under, alpha: 0.4)
                     canvas.rect(x: x, y: y, width: px, height: px, color)
-                    // Leaflets thicken the inner half of each frond.
                     if step <= 3 { canvas.rect(x: x, y: y - px, width: px, height: px, color, alpha: 0.85) }
                 }
             }
         }
     }
 
-    /// The Matriz as in the photos: white walls framed in yellow pilasters and cornices, a scrolled pediment
-    /// with a cross, three arched doors under three arched windows, and two towers with arched belfries, a clock
-    /// on the right one and ribbed yellow domes. At night it is floodlit warm.
     static func matriz(on canvas: inout PixelCanvas, state: SceneState, night: Bool) {
         let m = G.Matriz.self
         let flood = SceneRGB(hex: 0xFFE2A0)
@@ -117,7 +98,6 @@ enum BaturiteBuildings {
         let door = night ? BaturitePalette.lamp.mixed(with: SceneRGB(hex: 0x8A5A2A), by: 0.35) : lit(.glass, state, boost: 0.8)
         let body = (left: m.left + m.tower, right: m.right - m.tower)
 
-        // The nave between the towers: white, framed in yellow, with a cornice under the pediment.
         canvas.rect(x: body.left, y: m.bodyTop, width: body.right - body.left, height: m.base - m.bodyTop, white)
         canvas.rect(x: body.left, y: m.bodyTop + 32, width: body.right - body.left, height: 3, yellow)
         canvas.rect(x: body.left, y: m.bodyTop, width: body.right - body.left, height: 3, yellow)
@@ -130,7 +110,6 @@ enum BaturiteBuildings {
         }
         for i in 1..<3 { canvas.rect(x: body.left + bay * Double(i) - 1, y: m.bodyTop + 35, width: 2.2, height: m.base - m.bodyTop - 39, yellow) }
 
-        // The scrolled pediment: yellow outline, white fill, a round window and the cross on top.
         let center = (m.left + m.right) / 2
         canvas.polygon(pediment(rise: 22), yellow)
         canvas.polygon(pediment(rise: 18, inset: 3), white)
@@ -143,14 +122,12 @@ enum BaturiteBuildings {
             let w = m.tower
             canvas.rect(x: towerX, y: m.towerTop, width: w, height: m.base - m.towerTop, white)
             canvas.rect(x: towerX + w - 4, y: m.towerTop, width: 4, height: m.base - m.towerTop, wallShade)
-            // Yellow pilasters on the corners and cornices dividing the storeys.
             canvas.rect(x: towerX, y: m.towerTop, width: 3, height: m.base - m.towerTop, yellow)
             canvas.rect(x: towerX + w - 3, y: m.towerTop, width: 3, height: m.base - m.towerTop, deep)
             for y in [m.towerTop - 2, m.bodyTop - 1, m.bodyTop + 32] {
                 canvas.rect(x: towerX - 1.5, y: y, width: w + 3, height: 3, yellow)
             }
             canvas.rect(x: towerX, y: m.base - 4, width: w, height: 4, deep)
-            // Belfry: a tall arched opening; below it a window, and the clock on the right tower.
             arch(on: &canvas, x: towerX + w / 2 - 4, top: m.towerTop + 5, width: 8, height: 18, fill: opening, frame: yellow)
             if index == 1 {
                 canvas.circle(x: towerX + w / 2, y: m.bodyTop + 14, radius: 4.4, deep)
@@ -160,7 +137,6 @@ enum BaturiteBuildings {
                 arch(on: &canvas, x: towerX + w / 2 - 3.5, top: m.bodyTop + 8, width: 7, height: 13, fill: opening, frame: yellow)
             }
             arch(on: &canvas, x: towerX + w / 2 - 3.5, top: m.bodyTop + 50, width: 7, height: 22, fill: opening, frame: yellow)
-            // Octagonal drum, ribbed dome, lantern and cross.
             let drumTop = m.towerTop - 9
             canvas.rect(x: towerX + 3, y: drumTop, width: w - 6, height: 7, white)
             canvas.rect(x: towerX + 3, y: drumTop, width: w - 6, height: 1.6, yellow)
@@ -174,7 +150,6 @@ enum BaturiteBuildings {
         }
     }
 
-    /// A round-headed opening with a yellow frame, as on the Matriz's doors and windows.
     private static func arch(on canvas: inout PixelCanvas, x: Double, top: Double, width w: Double, height h: Double,
                              fill: SceneRGB, frame: SceneRGB) {
         canvas.rect(x: x - 1.2, y: top + w / 2, width: w + 2.4, height: h - w / 2 + 1, frame)
@@ -197,7 +172,6 @@ enum BaturiteBuildings {
         canvas.rect(x: locomotiveLeft + 4, y: 362, width: 46, height: 3, lit(.locomotiveRed, state))
     }
 
-    /// A pointed bell dome: wide at the tower's top, curving in to a tip.
     private static func dome(left: Double, width: Double, base: Double, tip: Double) -> [(x: Double, y: Double)] {
         let steps = 8
         let leftSide = (0...steps).map { i -> (x: Double, y: Double) in
@@ -208,7 +182,6 @@ enum BaturiteBuildings {
         return leftSide + rightSide
     }
 
-    /// The scrolled pediment between the towers, `inset` points inside its outline.
     private static func pediment(rise: Double, inset: Double = 0) -> [(x: Double, y: Double)] {
         let m = G.Matriz.self
         let (from, center) = (m.left + m.tower + inset, (m.left + m.right) / 2)
@@ -216,7 +189,6 @@ enum BaturiteBuildings {
         let steps = 12
         let leftArc = (0...steps).map { i -> (x: Double, y: Double) in
             let k = Double(i) / Double(steps)
-            // An S-curve: it rises slowly from the tower, swells, then sweeps up to the top.
             return (from + (center - from) * k, base - rise * (0.5 - 0.5 * cos(k * .pi)) - sin(k * .pi * 2) * 2.5)
         }
         let rightArc = leftArc.reversed().map { (x: 2 * center - $0.x, y: $0.y) }

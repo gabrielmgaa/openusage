@@ -1,12 +1,8 @@
 import Foundation
 
-/// The small life of the scene, drawn each frame behind the town: twinkling stars and a rare shooting star, the
-/// waterfall's falling streaks, birds by day and fireflies by night. Everything steps whole pixels on a slow beat
-/// (`step`), the way hand-animated pixel art holds its frames, so nothing shimmers between frames.
 enum BaturiteAmbient {
     typealias G = BaturiteGeometry
 
-    /// Time held to a beat of `fps` frames a second: small things change on twos or fours, not every frame.
     static func step(_ t: Double, fps: Double) -> Double { (t * fps).rounded(.down) / fps }
 
     static func stars(on canvas: inout PixelCanvas, night: Double, time t: Double, clip: @escaping (Int, Int) -> Bool) {
@@ -15,13 +11,11 @@ enum BaturiteAmbient {
         var random = SceneRandom(seed: 4)
         for i in 0..<44 {
             let (x, y, speed) = (random.next() * G.width, random.next() * (70 + G.skyLift) - G.skyLift, 0.6 + random.next())
-            // Three brightness levels instead of on and off, so a star breathes rather than blinks.
             let level = (sin(beat * speed + Double(i)) + 1) / 2
             let alpha = night * (level < 0.33 ? 0.35 : level < 0.66 ? 0.7 : 1)
             let star = SceneRGB(hex: i % 7 == 0 ? 0xFFE6B4 : 0xF5F0DC)
             let p = canvas.snapped(x: x, y: y)
             canvas.rect(x: p.x, y: p.y, width: 1.4, height: 1.4, star, alpha: alpha, clip: clip)
-            // A few bright ones get a small cross when they peak.
             if i % 9 == 0 && level > 0.75 {
                 let arm = 1 / canvas.scale
                 canvas.rect(x: p.x - arm, y: p.y, width: 1.4, height: 1.4, star, alpha: alpha * 0.45, clip: clip)
@@ -33,7 +27,6 @@ enum BaturiteAmbient {
         shootingStar(on: &canvas, night: night, time: t, clip: clip)
     }
 
-    /// Once every 23 seconds, for under a second, a streak crosses the upper sky.
     private static func shootingStar(on canvas: inout PixelCanvas, night: Double, time t: Double, clip: @escaping (Int, Int) -> Bool) {
         guard night > 0.6 else { return }
         let period = 23.0, length = 0.7
@@ -50,7 +43,6 @@ enum BaturiteAmbient {
         }
     }
 
-    /// The waterfall on the rock: a column of water with light streaks falling down it and foam at its foot.
     static func waterfall(on canvas: inout PixelCanvas, state: SceneState, time t: Double) {
         let water = BaturitePalette.lit(.water, by: state.light, fire: state.fire)
         let deep = water.mixed(with: BaturitePalette.lit(.rock, by: state.light, fire: state.fire), by: 0.45)
@@ -70,7 +62,6 @@ enum BaturiteAmbient {
         }
     }
 
-    /// Three birds crossing the sky by day, wings up and down on a slow beat.
     static func birds(on canvas: inout PixelCanvas, night: Double, time t: Double, color: SceneRGB) {
         guard night < 0.3 else { return }
         let pixel = 1 / canvas.scale
@@ -86,7 +77,6 @@ enum BaturiteAmbient {
         }
     }
 
-    /// Fireflies over the forest at night, each blinking on its own slow rhythm.
     static func fireflies(on canvas: inout PixelCanvas, night: Double, time t: Double, fire: SceneFire) {
         guard night > 0.6, fire.intensity < 0.5, fire != .out else { return }
         let beat = step(t, fps: 6)
