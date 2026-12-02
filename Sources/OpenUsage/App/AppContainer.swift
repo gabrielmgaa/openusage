@@ -238,13 +238,7 @@ final class AppContainer {
         // Same as flipping the Settings toggle off: stops syncing and removes this Mac's document
         // from the shared iCloud container (peers keep their own history).
         iCloudSync.enabled = false
-        // Removing an `@AppStorage` key restores its declared default; the Settings screen's
-        // `@AppStorage` properties observe the change. New settings must be added here.
-        for key in [
-            AppearanceSetting.key, TimeFormatSetting.key, DensitySetting.key,
-            ReduceAnimationsSetting.key, LogLevelSetting.key, TotalSpendSetting.key,
-            TotalSpendSetting.periodKey, TotalSpendSetting.metricKey,
-        ] {
+        for key in Self.appStorageKeysClearedOnReset {
             UserDefaults.standard.removeObject(forKey: key)
         }
         KeyboardShortcuts.reset(.togglePopover)
@@ -252,6 +246,15 @@ final class AppContainer {
         AppLog.reloadLevel()
         AppLog.info(.config, "All settings reset to defaults")
     }
+
+    // Removing an `@AppStorage` key restores its declared default; the Settings screen's
+    // `@AppStorage` properties observe the change. New settings must be added here.
+    nonisolated static let appStorageKeysClearedOnReset = [
+        AppearanceSetting.key, TimeFormatSetting.key, DensitySetting.key,
+        ReduceAnimationsSetting.key, LogLevelSetting.key, TotalSpendSetting.key,
+        TotalSpendSetting.periodKey, TotalSpendSetting.metricKey,
+        SceneSetting.key, SceneSetting.seasonKey,
+    ]
 
     /// Drives live updates: refresh on launch, then again every refresh interval. Each pass honors the
     /// cache, so it only hits the network once a snapshot has actually expired. `@Observable` propagates
